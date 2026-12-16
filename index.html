@@ -17,7 +17,7 @@
         <h1 class="text-xl font-extrabold tracking-tight">HighwayBite</h1>
         <p class="text-xs text-orange-100">NH-44 Fresh Food Pre-Order & EV Pitstops</p>
       </div>
-      <div class="flex gap-1 bg-orange-700 p-1 rounded-lg text-xs font-semibold">
+            <div id="modeSwitch" class="hidden flex bg-orange-700 p-1 rounded-xl text-xs font-semibold">
         <button id="tabTraveler" onclick="switchMode('traveler')" class="px-3 py-1.5 rounded bg-white text-orange-700">Traveler</button>
         <button id="tabPartner" onclick="switchMode('partner')" class="px-3 py-1.5 rounded text-orange-100">Partner</button>
       </div>
@@ -31,7 +31,6 @@
         Install App
       </button>
     </div>
-  </div>
 
   <!-- TRAVELER VIEW -->
   <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
@@ -208,6 +207,16 @@
       const banner = document.getElementById("installBanner");
       banner.classList.remove("hidden");
       banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
+    }
+    // Unlock Partner Mode ONLY when ?partner=1 is in the URL + PIN check
+    if (new URLSearchParams(window.location.search).get("partner") === "1") {
+      const pin = prompt("Enter HighwayBite Partner PIN:");
+      if (pin === "4400") {
+        document.getElementById("modeSwitch").classList.remove("hidden");
+        switchMode("partner");
+      } else {
+        alert("Invalid PIN. Opening Traveler view.");
+      }
     }
 
     async function init() {
