@@ -17,12 +17,13 @@
         <h1 class="text-xl font-extrabold tracking-tight">HighwayBite</h1>
         <p class="text-xs text-orange-100">NH-44 Fresh Food Pre-Order & EV Pitstops</p>
       </div>
-            <div id="modeSwitch" class="hidden flex bg-orange-700 p-1 rounded-xl text-xs font-semibold">
+      <div id="modeSwitch" class="hidden flex bg-orange-700 p-1 rounded-xl text-xs font-semibold">
         <button id="tabTraveler" onclick="switchMode('traveler')" class="px-3 py-1.5 rounded bg-white text-orange-700">Traveler</button>
         <button id="tabPartner" onclick="switchMode('partner')" class="px-3 py-1.5 rounded text-orange-100">Partner</button>
       </div>
     </div>
   </header>
+
   <!-- ONE-TAP INSTALL BANNER -->
   <div id="installBanner" class="hidden bg-slate-900 text-white px-4 py-2.5 text-xs">
     <div class="max-w-xl mx-auto flex justify-between items-center gap-2">
@@ -31,6 +32,7 @@
         Install App
       </button>
     </div>
+  </div>
 
   <!-- TRAVELER VIEW -->
   <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
@@ -48,14 +50,15 @@
         <button onclick="setSideFilter('RHS')" id="sideRHS" class="py-2 rounded-lg bg-slate-100 text-slate-700">RHS (Right)</button>
       </div>
     </div>
-  <!-- TRAVELER LIVE ORDER STATUS -->
-  <div id="travelerOrderBox" class="hidden bg-white p-4 rounded-xl shadow-sm border border-orange-200 space-y-2">
-    <div class="flex justify-between items-center">
-      <span class="text-xs font-bold uppercase text-orange-600">Live Order Status</span>
-      <button onclick="clearTrackedOrder()" class="text-xs text-slate-400 underline">Hide</button>
+
+    <!-- TRAVELER LIVE ORDER STATUS -->
+    <div id="travelerOrderBox" class="hidden bg-white p-4 rounded-xl shadow-sm border border-orange-200 space-y-2">
+      <div class="flex justify-between items-center">
+        <span class="text-xs font-bold uppercase text-orange-600">Live Order Status</span>
+        <button onclick="clearTrackedOrder()" class="text-xs text-slate-400 underline">Hide</button>
+      </div>
+      <div id="travelerOrderDetails" class="text-sm text-slate-700"></div>
     </div>
-    <div id="travelerOrderDetails" class="text-sm text-slate-700"></div>
-  </div>
 
     <div id="restaurantList" class="space-y-4">
       <p class="text-center text-sm text-slate-500 py-8">Loading HighwayBite pitstops...</p>
@@ -192,6 +195,7 @@
     let cart = [];
     let selectedRestaurantId = null;
     let deferredPrompt = null;
+
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -216,6 +220,7 @@
       banner.classList.remove("hidden");
       banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
     }
+
     // Unlock Partner Mode ONLY when ?partner=1 is in the URL + PIN check
     if (new URLSearchParams(window.location.search).get("partner") === "1") {
       const pin = prompt("Enter HighwayBite Partner PIN:");
@@ -226,13 +231,14 @@
         alert("Invalid PIN. Opening Traveler view.");
       }
     }
+
     const ACTIVE_ORDER_KEY = "highwaybite_active_order_id";
     let activeOrderId = localStorage.getItem(ACTIVE_ORDER_KEY) || null;
 
     const STATUS_BADGE = {
       PENDING: "bg-amber-100 text-amber-800",
-      ACCEPTED: "bg-blue-100 text-blue-800",
-      PREPARING: "bg-orange-100 text-orange-800",
+      ACCEPTED: "bg-indigo-100 text-indigo-800",
+      PREPARING: "bg-blue-100 text-blue-800",
       READY: "bg-emerald-100 text-emerald-800",
       COMPLETED: "bg-slate-200 text-slate-700"
     };
@@ -246,21 +252,25 @@
         return;
       }
       box.classList.remove("hidden");
-      const badgeClass = STATUS_BADGE[order.status] || "bg-slate-100 text-slate-800";
+      const status = order.order_status || order.status || "PENDING";
+      const badgeClass = STATUS_BADGE[status] || "bg-slate-100 text-slate-800";
+      const eta = order.eta_minutes ?? order.eta_mins ?? "-";
+      const total = order.food_total ?? order.total_amount ?? 0;
+
       details.innerHTML = `
         <div class="flex justify-between items-center gap-2">
           <div>
-            <div class="font-bold text-slate-900">Order #${order.id} • ETA ${order.eta_mins || "-"} mins</div>
-            <div class="text-xs text-slate-500">Total: ₹${order.total_amount || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
+            <div class="font-bold text-slate-900">Order #${order.id} • ETA ${eta} mins</div>
+            <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${order.status}</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${status}</span>
         </div>
       `;
     }
 
     async function loadTrackedOrder() {
-      if (!activeOrderId || typeof sb === "undefined") return;
-      const { data, error } = await sb
+      if (!activeOrderId) return;
+      const { data, error } = await db
         .from("orders")
         .select("*")
         .eq("id", activeOrderId)
@@ -281,17 +291,13 @@
       loadTrackedOrder();
     };
 
-    if (typeof sb !== "undefined") {
-      sb.channel("traveler-order-tracker")
-        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
-          if (activeOrderId && String(payload.new?.id) === String(activeOrderId)) {
-            renderTravelerOrder(payload.new);
-          }
-        })
-        .subscribe();
-    }
-
-    loadTrackedOrder();
+    db.channel("traveler-order-tracker")
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
+        if (activeOrderId && String(payload.new?.id) === String(activeOrderId)) {
+          renderTravelerOrder(payload.new);
+        }
+      })
+      .subscribe();
 
     async function init() {
       const [restRes, menuRes, evRes] = await Promise.all([
@@ -303,6 +309,7 @@
       allMenus = menuRes.data || [];
       allChargers = evRes.data || [];
       renderRestaurants();
+      loadTrackedOrder();
     }
 
     function setSideFilter(side) {
@@ -348,7 +355,7 @@
 
             <div class="border-t pt-2 space-y-2">
               <p class="text-xs font-bold uppercase text-slate-400">Pre-Order Menu</p>
-              ${menus.map(m => `
+              ${menus.length ? menus.map(m => `
                 <div class="flex justify-between items-center text-sm">
                   <div>
                     <span class="font-medium">${m.item_name}</span>
@@ -359,7 +366,7 @@
                     <button onclick='addToCart("${r.id}", "${m.id}", "${m.item_name}", ${m.price})' class="bg-orange-50 text-orange-700 border border-orange-300 px-2.5 py-1 rounded-lg text-xs font-bold">+ Add</button>
                   </div>
                 </div>
-              `).join("")}
+              `).join("") : `<p class="text-xs text-slate-400">No menu items available yet.</p>`}
             </div>
           </div>
         `;
@@ -407,12 +414,16 @@
         alert("Please enter your name and mobile number.");
         return;
       }
+      if (!cart.length || !selectedRestaurantId) {
+        alert("Please add at least one dish to your pre-order.");
+        return;
+      }
 
       const food_total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const advance_paid = Math.round(food_total * 0.5);
       const balance_due_at_restaurant = food_total - advance_paid;
 
-      const { error } = await db.from("orders").insert([{
+      const { data, error } = await db.from("orders").insert([{
         restaurant_id: selectedRestaurantId,
         customer_name,
         customer_phone,
@@ -424,15 +435,21 @@
         eta_minutes,
         ev_bay_reserved,
         order_status: "PENDING"
-      }]);
+      }]).select().single();
 
       if (error) {
         alert("Order error: " + error.message);
       } else {
+        if (data && data.id) {
+          window.trackHighwayBiteOrder(data.id);
+        }
         document.getElementById("orderStatusMsg").innerText =
           "✅ Order sent to kitchen! Prep starts based on your " + eta_minutes + "-min ETA.";
         cart = [];
-        setTimeout(() => { updateCartUI(); }, 3500);
+        setTimeout(() => {
+          document.getElementById("orderStatusMsg").innerText = "";
+          updateCartUI();
+        }, 3500);
       }
     }
 
