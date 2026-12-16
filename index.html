@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HighwayBite — Highway Food Pre-Order & EV Pitstops</title>
+  <meta name="theme-color" content="#ea580c" />
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans pb-24">
+
+  <header class="bg-orange-600 text-white p-4 shadow-md sticky top-0 z-20">
+    <div class="max-w-xl mx-auto flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight">HighwayBite</h1>
+        <p class="text-xs text-orange-100">Pre-order Fresh Highway Food & EV Bays</p>
+      </div>
+      <div class="flex gap-1 bg-orange-700 p-1 rounded-lg text-xs font-semibold">
+        <button id="tabTraveler" onclick="switchMode('traveler')" class="px-3 py-1.5 rounded bg-white text-orange-700">Traveler</button>
+        <button id="tabPartner" onclick="switchMode('partner')" class="px-3 py-1.5 rounded text-orange-100">Partner</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
+    <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex justify-between items-center">
+        <span class="text-xs font-bold uppercase text-slate-500">Your Highway Side</span>
+        <label class="flex items-center gap-2 text-xs font-semibold text-emerald-700 cursor-pointer">
+          <input type="checkbox" id="evOnlyFilter" onchange="renderRestaurants()" class="rounded text-emerald-600" />
+          ⚡ EV Charging Only
+        </label>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-sm font-semibold">
+        <button onclick="setSideFilter('ALL')" id="sideALL" class="py-2 rounded-lg bg-orange-600 text-white">All Sides</button>
+        <button onclick="setSideFilter('LHS')" id="sideLHS" class="py-2 rounded-lg bg-slate-100 text-slate-700">LHS (Left)</button>
+        <button onclick="setSideFilter('RHS')" id="sideRHS" class="py-2 rounded-lg bg-slate-100 text-slate-700">RHS (Right)</button>
+      </div>
+    </div>
+
+    <div id="restaurantList" class="space-y-4">
+      <p class="text-center text-sm text-slate-500 py-8">Loading HighwayBite pitstops...</p>
+    </div>
+
+    <div id="checkoutBox" class="hidden bg-white p-4 rounded-xl shadow-md border-2 border-orange-500 space-y-3">
+      <h3 class="font-bold text-base text-slate-800">Pre-Order Summary</h3>
+      <div id="cartItemsList" class="text-sm space-y-1 text-slate-700"></div>
+      <div class="border-t pt-2 text-xs space-y-1 text-slate-600">
+        <div class="flex justify-between"><span>Food Total:</span><span id="foodTotalText">₹0</span></div>
+        <div class="flex justify-between font-semibold text-orange-700"><span>50% Food Advance (Pay Now):</span><span id="advanceText">₹0</span></div>
+        <div class="flex justify-between font-semibold text-orange-700"><span>Platform Convenience Fee:</span><span>₹10</span></div>
+        <div class="flex justify-between text-slate-500"><span>Balance at Restaurant on Arrival:</span><span id="balanceText">₹0</span></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <input id="custName" type="text" placeholder="Your Name" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="custPhone" type="tel" placeholder="Mobile Number" class="border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <select id="etaSelect" class="border rounded-lg px-3 py-2 text-sm flex-1">
+          <option value="15">Arriving in 15 mins</option>
+          <option value="30" selected>Arriving in 30 mins</option>
+          <option value="45">Arriving in 45 mins</option>
+          <option value="60">Arriving in 60 mins</option>
+        </select>
+        <label class="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+          <input type="checkbox" id="reserveEvCheck" /> Reserve EV Bay
+        </label>
+      </div>
+
+      <button onclick="placeOrder()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl text-sm shadow">
+        Confirm Pre-Order & Split Pay (<span id="payNowTotal">₹10</span>)
+      </button>
+      <p id="orderStatusMsg" class="text-xs text-center font-semibold text-emerald-700"></p>
+    </div>
+  </main>
+
+  <main id="partnerView" class="hidden max-w-xl mx-auto p-4 space-y-4">
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
+      <div>
+        <h2 class="font-bold text-base">Kitchen Live Orders</h2>
+        <p class="text-xs text-slate-500">Sync food prep with traveler arrival ETA</p>
+      </div>
+      <button onclick="loadOrders()" class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg font-semibold">Refresh</button>
+    </div>
+    <div id="partnerOrdersList" class="space-y-3">
+      <p class="text-center text-sm text-slate-500 py-6">Loading incoming orders...</p>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://dohinbjhbgchslvqpdft.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_SXha1HpFyGJwoFF9bf6ToQ_vpqH7DEw";
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allRestaurants = [];
+    let allMenus = [];
+    let allChargers = [];
+    let currentSide = "ALL";
+    let cart = [];
+    let selectedRestaurantId = null;
+
+    async function init() {
+      const [restRes, menuRes, evRes] = await Promise.all([
+        db.from("restaurants").select("*").eq("is_open", true),
+        db.from("menu_items").select("*").eq("is_available", true),
+        db.from("ev_chargers").select("*")
+      ]);
+      allRestaurants = restRes.data || [];
+      allMenus = menuRes.data || [];
+      allChargers = evRes.data || [];
+      renderRestaurants();
+    }
+
+    function setSideFilter(side) {
+      currentSide = side;
+      ["ALL", "LHS", "RHS"].forEach(s => {
+        const btn = document.getElementById("side" + s);
+        btn.className = s === side
+          ? "py-2 rounded-lg bg-orange-600 text-white"
+          : "py-2 rounded-lg bg-slate-100 text-slate-700";
+      });
+      renderRestaurants();
+    }
+
+    function renderRestaurants() {
+      const evOnly = document.getElementById("evOnlyFilter").checked;
+      const container = document.getElementById("restaurantList");
+      const filtered = allRestaurants.filter(r => {
+        const sideMatch = currentSide === "ALL" || r.highway_side === currentSide;
+        const evMatch = !evOnly || r.has_ev_charging;
+        return sideMatch && evMatch;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-sm text-slate-500">No pitstops match this filter yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const menus = allMenus.filter(m => m.restaurant_id === r.id);
+        const ev = allChargers.find(c => c.restaurant_id === r.id);
+        return `
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800 mb-1">
+                  ${r.highway_side} • ${r.location_stretch}
+                </span>
+                <h2 class="font-bold text-base text-slate-900">${r.name}</h2>
+                <p class="text-xs text-slate-500">${(r.amenities || []).join(" • ")}</p>
+              </div>
+              ${ev ? `<span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">⚡ ${ev.available_bays}/${ev.total_bays} Bays</span>` : ""}
+            </div>
+
+            <div class="border-t pt-2 space-y-2">
+              <p class="text-xs font-bold uppercase text-slate-400">Pre-Order Menu</p>
+              ${menus.map(m => `
+                <div class="flex justify-between items-center text-sm">
+                  <div>
+                    <span class="font-medium">${m.item_name}</span>
+                    <span class="text-xs text-slate-400 block">Prep: ~${m.prep_time_mins} mins</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold">₹${m.price}</span>
+                    <button onclick='addToCart("${r.id}", "${m.id}", "${m.item_name}", ${m.price})' class="bg-orange-50 text-orange-700 border border-orange-300 px-2.5 py-1 rounded-lg text-xs font-bold">+ Add</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addToCart(restId, itemId, name, price) {
+      if (selectedRestaurantId && selectedRestaurantId !== restId) {
+        cart = [];
+      }
+      selectedRestaurantId = restId;
+      const existing = cart.find(i => i.item_id === itemId);
+      if (existing) existing.qty += 1;
+      else cart.push({ item_id: itemId, name, price, qty: 1 });
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const box = document.getElementById("checkoutBox");
+      if (!cart.length) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+
+      const foodTotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const advance = Math.round(foodTotal * 0.5);
+      const balance = foodTotal - advance;
+      const payNow = advance + 10;
+
+      document.getElementById("cartItemsList").innerHTML = cart.map(i =>
+        `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span>₹${i.price * i.qty}</span></div>`
+      ).join("");
+
+      document.getElementById("foodTotalText").innerText = "₹" + foodTotal;
+      document.getElementById("advanceText").innerText = "₹" + advance;
+      document.getElementById("balanceText").innerText = "₹" + balance;
+      document.getElementById("payNowTotal").innerText = "₹" + payNow;
+    }
+
+    async function placeOrder() {
+      const customer_name = document.getElementById("custName").value.trim();
+      const customer_phone = document.getElementById("custPhone").value.trim();
+      const eta_minutes = parseInt(document.getElementById("etaSelect").value, 10);
+      const ev_bay_reserved = document.getElementById("reserveEvCheck").checked;
+
+      if (!customer_name || !customer_phone) {
+        alert("Please enter your name and mobile number.");
+        return;
+      }
+
+      const food_total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const advance_paid = Math.round(food_total * 0.5);
+      const balance_due_at_restaurant = food_total - advance_paid;
+
+      const { error } = await db.from("orders").insert([{
+        restaurant_id: selectedRestaurantId,
+        customer_name,
+        customer_phone,
+        items: cart,
+        food_total,
+        advance_paid,
+        platform_fee: 10,
+        balance_due_at_restaurant,
+        eta_minutes,
+        ev_bay_reserved,
+        order_status: "PENDING"
+      }]);
+
+      if (error) {
+        alert("Order error: " + error.message);
+      } else {
+        document.getElementById("orderStatusMsg").innerText =
+          "✅ Order sent to kitchen! Prep starts based on your " + eta_minutes + "-min ETA.";
+        cart = [];
+        setTimeout(() => { updateCartUI(); }, 3500);
+      }
+    }
+
+    function switchMode(mode) {
+      const isTraveler = mode === "traveler";
+      document.getElementById("travelerView").classList.toggle("hidden", !isTraveler);
+      document.getElementById("partnerView").classList.toggle("hidden", isTraveler);
+      document.getElementById("tabTraveler").className = isTraveler ? "px-3 py-1.5 rounded bg-white text-orange-700" : "px-3 py-1.5 rounded text-orange-100";
+      document.getElementById("tabPartner").className = !isTraveler ? "px-3 py-1.5 rounded bg-white text-orange-700" : "px-3 py-1.5 rounded text-orange-100";
+      if (!isTraveler) loadOrders();
+    }
+
+    async function loadOrders() {
+      const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(15);
+      const list = document.getElementById("partnerOrdersList");
+      if (!data || !data.length) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">No orders yet.</p>`;
+        return;
+      }
+      list.innerHTML = data.map(o => `
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1 text-sm">
+          <div class="flex justify-between font-bold">
+            <span>${o.customer_name} (${o.customer_phone})</span>
+            <span class="text-orange-600">ETA: ${o.eta_minutes} mins</span>
+          </div>
+          <p class="text-xs text-slate-600">${(o.items || []).map(i => i.name + " ×" + i.qty).join(", ")}</p>
+          <div class="flex justify-between text-xs pt-1 text-slate-500">
+            <span>Advance Paid: ₹${o.advance_paid} | Balance Due: ₹${o.balance_due_at_restaurant}</span>
+            <span>${o.ev_bay_reserved ? "⚡ EV Bay Reserved" : ""}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    init();
+  </script>
+</body>
+</html>
