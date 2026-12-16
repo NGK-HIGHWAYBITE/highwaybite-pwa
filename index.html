@@ -102,6 +102,16 @@
 
   <!-- PARTNER DASHBOARD VIEW -->
   <main id="partnerView" class="hidden max-w-xl mx-auto p-4 space-y-4">
+    <!-- NEW ORDER ALERT BANNER -->
+    <div id="newOrderAlertBanner" class="hidden bg-amber-500 text-slate-950 p-3.5 rounded-xl shadow-lg flex justify-between items-center gap-2 animate-pulse">
+      <div class="text-xs font-extrabold">
+        🔔 NEW PRE-ORDER RECEIVED! Check details & accept now.
+      </div>
+      <button type="button" onclick="dismissNewOrderAlert()" class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
+        OK
+      </button>
+    </div>
+
     <!-- Partner Sub-Navigation -->
     <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 text-xs font-bold">
       <button id="subOrdersBtn" onclick="switchPartnerTab('orders')" class="py-2 rounded-lg bg-slate-900 text-white">Live Orders</button>
@@ -111,18 +121,19 @@
 
     <!-- SUB-TAB 1: LIVE ORDERS -->
     <section id="partnerOrdersSection" class="space-y-3">
-      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center gap-2">
         <div>
           <h2 class="font-bold text-base">Kitchen Live Orders</h2>
-          <p class="text-xs text-slate-500">Sync cooking start with traveler ETA</p>
+          <p class="text-xs text-slate-500">Auto-updates with sound alert</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex gap-1.5 items-center">
+          <button type="button" onclick="playAlertTone()" class="text-xs bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-lg font-bold" title="Enable & test kitchen alert sound">🔔 Test</button>
           <select id="orderFilterSelect" onchange="loadOrders()" class="text-xs border rounded-lg px-2 py-1.5 font-semibold bg-slate-50">
             <option value="ACTIVE">Active Orders</option>
             <option value="COMPLETED">Completed</option>
             <option value="ALL">All Orders</option>
           </select>
-          <button onclick="loadOrders()" class="text-xs bg-orange-50 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-lg font-bold">Refresh</button>
+          <button onclick="loadOrders()" class="text-xs bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1.5 rounded-lg font-bold">Refresh</button>
         </div>
       </div>
 
@@ -200,6 +211,28 @@
     </section>
   </main>
 
+  <!-- ORDER RECEIPT MODAL -->
+  <div id="receiptModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-sm">HighwayBite — Order Receipt</h3>
+          <p class="text-[11px] text-slate-400">Pre-Order Summary & Split Payment Slip</p>
+        </div>
+        <button type="button" onclick="closeReceipt()" class="text-slate-500 font-bold text-base px-2">✕</button>
+      </div>
+      <div id="receiptBody" class="text-xs text-slate-700 space-y-2"></div>
+      <div class="pt-2 border-t flex gap-2">
+        <button type="button" onclick="window.print()" class="flex-1 bg-slate-900 text-white font-bold py-2 rounded-xl text-xs">
+          🖨️ Print / Save PDF
+        </button>
+        <button type="button" onclick="closeReceipt()" class="px-4 bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-xs">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://dohinbjhbgchslvqpdft.supabase.co";
     const SUPABASE_KEY = "sb_publishable_SXha1HpFyGJwoFF9bf6ToQ_vpqH7DEw";
@@ -208,10 +241,43 @@
     let allRestaurants = [];
     let allMenus = [];
     let allChargers = [];
+    let cachedOrders = [];
+    let currentTrackedOrder = null;
     let currentSide = "ALL";
     let cart = [];
     let selectedRestaurantId = null;
     let deferredPrompt = null;
+
+    function playAlertTone() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [880, 1174, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.25, ctx.currentTime + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.18);
+          osc.stop(ctx.currentTime + idx * 0.18 + 0.17);
+        });
+      } catch (e) {}
+    }
+
+    function triggerNewOrderAlert() {
+      const banner = document.getElementById("newOrderAlertBanner");
+      if (banner) banner.classList.remove("hidden");
+      playAlertTone();
+      if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
+    }
+
+    function dismissNewOrderAlert() {
+      const banner = document.getElementById("newOrderAlertBanner");
+      if (banner) banner.classList.add("hidden");
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -258,7 +324,68 @@
       COMPLETED: "bg-slate-200 text-slate-700"
     };
 
+    function openReceiptById(orderId) {
+      const order =
+        (currentTrackedOrder && String(currentTrackedOrder.id) === String(orderId) ? currentTrackedOrder : null) ||
+        cachedOrders.find(o => String(o.id) === String(orderId));
+      if (!order) return;
+
+      const rest = allRestaurants.find(r => String(r.id) === String(order.restaurant_id));
+      const foodTotal = order.food_total ?? 0;
+      const advancePaid = order.advance_paid ?? Math.round(foodTotal * 0.5);
+      const platformFee = order.platform_fee ?? 10;
+      const balanceDue = order.balance_due_at_restaurant ?? (foodTotal - advancePaid);
+      const paidOnline = advancePaid + platformFee;
+      const created = order.created_at ? new Date(order.created_at).toLocaleString("en-IN") : "Just now";
+
+      document.getElementById("receiptBody").innerHTML = `
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+          <div class="flex justify-between">
+            <span class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()}</span>
+            <span class="font-bold text-orange-700">${order.order_status || "PENDING"}</span>
+          </div>
+          <p class="text-[11px] text-slate-500">${created}</p>
+        </div>
+
+        <div class="space-y-0.5">
+          <p class="font-bold text-slate-900">${rest ? rest.name : "HighwayBite Partner Pitstop"}</p>
+          ${rest ? `<p class="text-slate-500">${rest.highway_side} •${rest.location_stretch}</p>` : ""}
+          <p class="text-slate-600 pt-1"><b>Traveler:</b> ${order.customer_name} (${order.customer_phone})</p>
+          <p class="text-slate-600"><b>Arrival ETA:</b> ${order.eta_minutes} mins ${order.ev_bay_reserved ? "• ⚡ EV Bay Reserved" : ""}</p>
+        </div>
+
+        <div class="border-t border-b py-2 space-y-1">
+          <p class="text-[11px] font-bold uppercase text-slate-400">Items Ordered</p>
+          ${(order.items || []).map(i => `
+            <div class="flex justify-between">
+              <span>${i.name} ×${i.qty}</span>
+              <span class="font-semibold">₹${i.price * i.qty}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between"><span>Food Subtotal:</span><span class="font-semibold">₹${foodTotal}</span></div>
+          <div class="flex justify-between text-emerald-700"><span>50% Online Food Advance:</span><span>₹${advancePaid}</span></div>
+          <div class="flex justify-between text-emerald-700"><span>Platform Convenience Fee:</span><span>₹${platformFee}</span></div>
+          <div class="flex justify-between font-bold text-slate-900 border-t pt-1"><span>Total Paid Online:</span><span>₹${paidOnline}</span></div>
+          <div class="flex justify-between font-extrabold text-orange-700 text-sm pt-1"><span>Balance Payable at Hotel:</span><span>₹${balanceDue}</span></div>
+        </div>
+
+        <p class="text-[10px] text-slate-400 pt-2 leading-normal">
+          Note: This is a HighwayBite digital pre-order receipt. Applicable food tax invoice/bill is issued directly by the partner restaurant at the counter upon arrival.
+        </p>
+      `;
+
+      document.getElementById("receiptModal").classList.remove("hidden");
+    }
+
+    function closeReceipt() {
+      document.getElementById("receiptModal").classList.add("hidden");
+    }
+
     function renderTravelerOrder(order) {
+      currentTrackedOrder = order;
       const box = document.getElementById("travelerOrderBox");
       const details = document.getElementById("travelerOrderDetails");
       if (!box || !details) return;
@@ -277,6 +404,9 @@
           <div>
             <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins</div>
             <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
+            <button type="button" onclick="openReceiptById('${order.id}')" class="mt-1.5 inline-block text-xs font-bold text-orange-700 underline">
+              🧾 View Order Receipt
+            </button>
           </div>
           <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${status}</span>
         </div>
@@ -295,6 +425,7 @@
 
     function clearTrackedOrder() {
       activeOrderId = null;
+      currentTrackedOrder = null;
       localStorage.removeItem(ACTIVE_ORDER_KEY);
       renderTravelerOrder(null);
     }
@@ -306,10 +437,21 @@
       loadTrackedOrder();
     };
 
-    db.channel("traveler-order-tracker")
+    db.channel("highwaybite-live-orders")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => {
+        const partnerVisible = !document.getElementById("partnerView").classList.contains("hidden");
+        if (partnerVisible) {
+          triggerNewOrderAlert();
+          loadOrders();
+        }
+      })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
         if (activeOrderId && String(payload.new?.id) === String(activeOrderId)) {
           renderTravelerOrder(payload.new);
+        }
+        const partnerVisible = !document.getElementById("partnerView").classList.contains("hidden");
+        if (partnerVisible) {
+          loadOrders();
         }
       })
       .subscribe();
@@ -385,8 +527,7 @@
                       <span class="text-xs text-slate-400 block">Prep: ~${m.prep_time_mins} mins</span>
                     </div>
                     <div class="flex items-center gap-2">
-                      <span class="font-bold">₹${m.price}</span>
-                      ${qty > 0 ? `
+                      <span class="font-bold">₹${m.price}</span>${qty > 0 ? `
                         <div class="flex items-center border border-orange-500 rounded-lg overflow-hidden bg-orange-50">
                           <button type="button" onclick="changeItemQty('${m.id}', -1)" class="px-2.5 py-1 text-orange-700 font-extrabold text-xs">-</button>
                           <span class="px-2 py-1 text-xs font-extrabold text-slate-900">${qty}</span>
@@ -569,6 +710,7 @@
     async function loadOrders() {
       const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(30);
       const orders = data || [];
+      cachedOrders = orders;
 
       document.getElementById("statPending").innerText = orders.filter(o => (o.order_status || "PENDING") === "PENDING").length;
       document.getElementById("statPreparing").innerText = orders.filter(o => o.order_status === "ACCEPTED" || o.order_status === "PREPARING").length;
@@ -595,7 +737,10 @@
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2 text-sm">
             <div class="flex justify-between items-start">
               <div>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${getStatusBadge(status)}">${status}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded ${getStatusBadge(status)}">${status}</span>
+                  <button type="button" onclick="openReceiptById('${o.id}')" class="text-[11px] font-bold text-slate-600 underline">🧾 Receipt</button>
+                </div>
                 <p class="font-bold text-slate-900 mt-1">${o.customer_name} • <a href="tel:${o.customer_phone}" class="underline">${o.customer_phone}</a></p>
                 ${rest ? `<p class="text-[11px] text-slate-400">${rest.name} (${rest.highway_side})</p>` : ""}
               </div>
@@ -717,132 +862,4 @@
         const dName = row.querySelector(".extra-dish-name").value.trim();
         const dPrice = parseInt(row.querySelector(".extra-dish-price").value, 10);
         const dPrep = parseInt(row.querySelector(".extra-dish-prep").value, 10) || 10;
-        if (dName && dPrice > 0) {
-          dishes.push({ item_name: dName, price: dPrice, prep_time_mins: dPrep, is_available: true });
-        }
-      });
-
-      if (!name || !location_stretch || dishes.length === 0) {
-        alert("Please fill Restaurant Name, Location, and at least one Dish with Price.");
-        return;
-      }
-
-      const amenities = amenitiesRaw
-        ? amenitiesRaw.split(",").map((s) => s.trim())
-        : ["Clean Washrooms", "Family Dining"];
-
-      const { data: restData, error: restErr } = await db
-        .from("restaurants")
-        .insert([{
-          name,
-          highway_side,
-          location_stretch,
-          amenities,
-          has_ev_charging: false,
-          is_open: true,
-          ...(!isNaN(lat) ? { latitude: lat } : {}),
-          ...(!isNaN(lng) ? { longitude: lng } : {})
-        }])
-        .select()
-        .single();
-
-      if (restErr) {
-        alert("Error adding restaurant: " + restErr.message);
-        return;
-      }
-
-      const menuPayload = dishes.map((d) => ({
-        restaurant_id: restData.id,
-        ...d
-      }));
-
-      const { error: menuErr } = await db.from("menu_items").insert(menuPayload);
-      if (menuErr) {
-        alert("Error adding menu: " + menuErr.message);
-        return;
-      }
-
-      document.getElementById("newRestName").value = "";
-      document.getElementById("newRestStretch").value = "";
-      document.getElementById("newItemName").value = "";
-      document.getElementById("newItemPrice").value = "";
-      document.getElementById("extraMenuItems").innerHTML = "";
-      document.getElementById("onboardStatusMsg").innerText = "✅ " + name + " is live with " + dishes.length + " dish(es)!";
-
-      await init();
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(capturePitstopLocation, 800);
-    });
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    }
-    init();
-  </script>
-
-  <!-- Footer Links -->
-  <footer class="max-w-xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 border-t border-slate-200 mt-8 space-y-2">
-    <div class="flex flex-wrap justify-center gap-3 font-medium text-slate-600">
-      <button type="button" onclick="openPolicy('terms')" class="hover:text-orange-600 underline">Terms &amp; Conditions</button>
-      <button type="button" onclick="openPolicy('privacy')" class="hover:text-orange-600 underline">Privacy Policy</button>
-      <button type="button" onclick="openPolicy('refund')" class="hover:text-orange-600 underline">Refund &amp; Cancellation</button>
-      <button type="button" onclick="openPolicy('contact')" class="hover:text-orange-600 underline">Contact Us</button>
-    </div>
-    <p>© 2026 HighwayBite • Operated by N. Gopikrishna (Hyderabad, Telangana)</p>
-  </footer>
-
-  <!-- Policy Modal -->
-  <div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[80vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 id="policyTitle" class="font-bold text-slate-900 text-sm"></h3>
-        <button type="button" onclick="closePolicy()" class="text-slate-500 font-bold text-base px-2">✕</button>
-      </div>
-      <div id="policyBody" class="text-xs text-slate-600 space-y-2 leading-relaxed"></div>
-    </div>
-  </div>
-
-  <script>
-    const POLICIES = {
-      terms: {
-        title: "Terms & Conditions",
-        body: `<p><b>1. Platform Role:</b> HighwayBite connects highway travelers with independent partner restaurants and EV charging pitstops. Food preparation, hygiene, and on-site EV charging services are provided directly by the respective partner pitstop.</p>
-               <p><b>2. Split Payment Model:</b> Travelers pay 50% of the food subtotal as an online advance plus a ₹10 platform convenience fee at the time of pre-order. The remaining 50% food balance is payable directly at the restaurant counter upon arrival.</p>
-               <p><b>3. ETA & EV Bays:</b> Kitchen preparation and EV bay holds are aligned to the traveler's selected arrival ETA. Delayed arrival beyond the pitstop grace window may affect food freshness or bay availability.</p>`
-      },
-      privacy: {
-        title: "Privacy Policy",
-        body: `<p>HighwayBite collects only the details needed to fulfill your pre-order and EV pitstop booking—such as your name, mobile number, selected restaurant, items, and arrival ETA.</p>
-               <p>Your contact and order details are shared strictly with your chosen partner restaurant to coordinate preparation and arrival, and are never sold to third parties.</p>`
-      },
-      refund: {
-        title: "Refund & Cancellation Policy",
-        body: `<p><b>Before Kitchen Preparation Starts:</b> If an order is declined by the restaurant or cancelled before the kitchen marks it <i>Preparing</i>, the 50% food advance is eligible for a full refund to the original payment method within 5–7 business days.</p>
-               <p><b>After Preparation Starts / No-Show:</b> Once fresh food preparation has started based on your ETA, the 50% advance is non-refundable. The ₹10 platform convenience fee is non-refundable once an order is placed.</p>`
-      },
-      contact: {
-        title: "Contact & Merchant Details",
-        body: `<p><b>Business Name:</b> HighwayBite (Sole Proprietorship)</p>
-               <p><b>Proprietor:</b> N. Gopikrishna</p>
-               <p><b>Phone / WhatsApp Support:</b> +91 70131 96831</p>
-               <p><b>Location:</b> Hyderabad, Telangana, India</p>`
-      }
-    };
-
-    function openPolicy(key) {
-      const p = POLICIES[key];
-      if (!p) return;
-      document.getElementById("policyTitle").innerText = p.title;
-      document.getElementById("policyBody").innerHTML = p.body;
-      document.getElementById("policyModal").classList.remove("hidden");
-    }
-
-    function closePolicy() {
-      document.getElementById("policyModal").classList.add("hidden");
-    }
-  </script>
-
-</body>
-</html>
+        if (dName && dPrice >
