@@ -260,7 +260,8 @@
       details.innerHTML = `
         <div class="flex justify-between items-center gap-2">
           <div>
-            <div class="font-bold text-slate-900">Order #${order.id} • ETA ${eta} mins</div>
+                        <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins</div>
+
             <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
           </div>
           <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${status}</span>
