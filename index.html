@@ -65,8 +65,11 @@
     </div>
 
     <div id="checkoutBox" class="hidden bg-white p-4 rounded-xl shadow-md border-2 border-orange-500 space-y-3">
-      <h3 class="font-bold text-base text-slate-800">Pre-Order Summary</h3>
-      <div id="cartItemsList" class="text-sm space-y-1 text-slate-700"></div>
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-slate-800">Pre-Order Summary</h3>
+        <button type="button" onclick="clearCart()" class="text-xs text-red-600 font-semibold underline">Clear Cart</button>
+      </div>
+      <div id="cartItemsList" class="text-sm space-y-2 text-slate-700"></div>
       <div class="border-t pt-2 text-xs space-y-1 text-slate-600">
         <div class="flex justify-between"><span>Food Total:</span><span id="foodTotalText">₹0</span></div>
         <div class="flex justify-between font-semibold text-orange-700"><span>50% Food Advance (Pay Now):</span><span id="advanceText">₹0</span></div>
@@ -226,7 +229,6 @@
       deferredPrompt = null;
     }
 
-    // Show manual tip on iPhone Safari where beforeinstallprompt isn't fired
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
     if (isIos && !isStandalone) {
@@ -235,7 +237,6 @@
       banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
     }
 
-    // Unlock Partner Mode ONLY when ?partner=1 is in the URL + PIN check
     if (new URLSearchParams(window.location.search).get("partner") === "1") {
       const pin = prompt("Enter HighwayBite Partner PIN:");
       if (pin === "4400") {
@@ -337,6 +338,11 @@
       renderRestaurants();
     }
 
+    function getCartQty(itemId) {
+      const found = cart.find(i => String(i.item_id) === String(itemId));
+      return found ? found.qty : 0;
+    }
+
     function renderRestaurants() {
       const evOnly = document.getElementById("evOnlyFilter").checked;
       const container = document.getElementById("restaurantList");
@@ -369,18 +375,30 @@
 
             <div class="border-t pt-2 space-y-2">
               <p class="text-xs font-bold uppercase text-slate-400">Pre-Order Menu</p>
-              ${menus.length ? menus.map(m => `
-                <div class="flex justify-between items-center text-sm">
-                  <div>
-                    <span class="font-medium">${m.item_name}</span>
-                    <span class="text-xs text-slate-400 block">Prep: ~${m.prep_time_mins} mins</span>
+              ${menus.length ? menus.map(m => {
+                const qty = getCartQty(m.id);
+                const safeName = String(m.item_name).replace(/'/g, "\\'");
+                return `
+                  <div class="flex justify-between items-center text-sm">
+                    <div>
+                      <span class="font-medium">${m.item_name}</span>
+                      <span class="text-xs text-slate-400 block">Prep: ~${m.prep_time_mins} mins</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold">₹${m.price}</span>
+                      ${qty > 0 ? `
+                        <div class="flex items-center border border-orange-500 rounded-lg overflow-hidden bg-orange-50">
+                          <button type="button" onclick="changeItemQty('${m.id}', -1)" class="px-2.5 py-1 text-orange-700 font-extrabold text-xs">-</button>
+                          <span class="px-2 py-1 text-xs font-extrabold text-slate-900">${qty}</span>
+                          <button type="button" onclick="changeItemQty('${m.id}', 1)" class="px-2.5 py-1 text-orange-700 font-extrabold text-xs">+</button>
+                        </div>
+                      ` : `
+                        <button type="button" onclick="addToCart('${r.id}', '${m.id}', '${safeName}', ${m.price})" class="bg-orange-50 text-orange-700 border border-orange-300 px-2.5 py-1 rounded-lg text-xs font-bold">+ Add</button>
+                      `}
+                    </div>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold">₹${m.price}</span>
-                    <button onclick='addToCart("${r.id}", "${m.id}", "${m.item_name}", ${m.price})' class="bg-orange-50 text-orange-700 border border-orange-300 px-2.5 py-1 rounded-lg text-xs font-bold">+ Add</button>
-                  </div>
-                </div>
-              `).join("") : `<p class="text-xs text-slate-400">No menu items available yet.</p>`}
+                `;
+              }).join("") : `<p class="text-xs text-slate-400">No menu items available yet.</p>`}
             </div>
           </div>
         `;
@@ -388,14 +406,36 @@
     }
 
     function addToCart(restId, itemId, name, price) {
-      if (selectedRestaurantId && selectedRestaurantId !== restId) {
+      if (selectedRestaurantId && String(selectedRestaurantId) !== String(restId)) {
         cart = [];
       }
       selectedRestaurantId = restId;
-      const existing = cart.find(i => i.item_id === itemId);
+      const existing = cart.find(i => String(i.item_id) === String(itemId));
       if (existing) existing.qty += 1;
       else cart.push({ item_id: itemId, name, price, qty: 1 });
       updateCartUI();
+      renderRestaurants();
+    }
+
+    function changeItemQty(itemId, delta) {
+      const idx = cart.findIndex(i => String(i.item_id) === String(itemId));
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      if (!cart.length) {
+        selectedRestaurantId = null;
+      }
+      updateCartUI();
+      renderRestaurants();
+    }
+
+    function clearCart() {
+      cart = [];
+      selectedRestaurantId = null;
+      updateCartUI();
+      renderRestaurants();
     }
 
     function updateCartUI() {
@@ -408,9 +448,17 @@
       const balance = foodTotal - advance;
       const payNow = advance + 10;
 
-      document.getElementById("cartItemsList").innerHTML = cart.map(i =>
-        `<div class="flex justify-between"><span>${i.name} × ${i.qty}</span><span>₹${i.price * i.qty}</span></div>`
-      ).join("");
+      document.getElementById("cartItemsList").innerHTML = cart.map(i => `
+        <div class="flex justify-between items-center gap-2">
+          <span class="font-medium flex-1">${i.name}</span>
+          <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-slate-50">
+            <button type="button" onclick="changeItemQty('${i.item_id}', -1)" class="px-2 py-0.5 font-bold text-slate-700">-</button>
+            <span class="px-2 py-0.5 text-xs font-bold">${i.qty}</span>
+            <button type="button" onclick="changeItemQty('${i.item_id}', 1)" class="px-2 py-0.5 font-bold text-slate-700">+</button>
+          </div>
+          <span class="font-bold w-14 text-right">₹${i.price * i.qty}</span>
+        </div>
+      `).join("");
 
       document.getElementById("foodTotalText").innerText = "₹" + foodTotal;
       document.getElementById("advanceText").innerText = "₹" + advance;
@@ -461,6 +509,8 @@
         document.getElementById("orderStatusMsg").innerText =
           "✅ Order sent to kitchen! Prep starts based on your " + eta_minutes + "-min ETA.";
         cart = [];
+        selectedRestaurantId = null;
+        renderRestaurants();
         setTimeout(() => {
           document.getElementById("orderStatusMsg").innerText = "";
           updateCartUI();
