@@ -87,6 +87,18 @@
         <input id="custName" type="text" placeholder="Your Name" class="border rounded-lg px-3 py-2 text-sm" />
         <input id="custPhone" type="tel" placeholder="Mobile Number" class="border rounded-lg px-3 py-2 text-sm" />
       </div>
+      <div class="space-y-1.5 pt-1">
+        <label for="foodInstructions" class="block text-xs font-bold text-slate-700">
+          🍳 Food / Cooking Instructions (Optional)
+        </label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="addFoodTag('Less Spicy')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-700 border border-slate-300">+ Less Spicy</button>
+          <button type="button" onclick="addFoodTag('No Onion / No Garlic')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-700 border border-slate-300">+ No Onion/Garlic</button>
+          <button type="button" onclick="addFoodTag('Kids Mild')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-700 border border-slate-300">+ Kids Mild</button>
+          <button type="button" onclick="addFoodTag('Extra Sambar/Chutney')" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-orange-100 text-slate-700 border border-slate-300">+ Extra Sambar/Chutney</button>
+        </div>
+        <input id="foodInstructions" type="text" placeholder="E.g., Less spicy, pack gravy separately..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+      </div>
       <div class="flex items-center justify-between gap-2">
         <select id="etaSelect" class="border rounded-lg px-3 py-2 text-sm flex-1">
           <option value="15">Arriving in 15 mins</option>
@@ -362,6 +374,7 @@
           ${rest ? `<p class="text-slate-500">${rest.highway_side} • ${rest.location_stretch}</p>` : ""}
           <p class="text-slate-600 pt-1"><b>Traveler:</b> ${order.customer_name} (${order.customer_phone})</p>
           <p class="text-slate-600"><b>Arrival ETA:</b> ${order.eta_minutes} mins ${order.ev_bay_reserved ? "• ⚡ EV Bay Reserved" : ""}</p>
+          ${order.food_instructions ? `<p class="text-amber-900 bg-amber-50 border-l-2 border-amber-500 px-2 py-1 rounded mt-1"><b>🍳 Food Note:</b> ${order.food_instructions}</p>` : ""}
         </div>
 
         <div class="border-t border-b py-2 space-y-1">
@@ -623,9 +636,18 @@
       document.getElementById("payNowTotal").innerText = "₹" + payNow;
     }
 
+    function addFoodTag(tag) {
+      const box = document.getElementById("foodInstructions");
+      if (!box) return;
+      if (!box.value.includes(tag)) {
+        box.value = box.value ? `${box.value}, ${tag}` : tag;
+      }
+    }
+
     async function placeOrder() {
       const customer_name = document.getElementById("custName").value.trim();
       const customer_phone = document.getElementById("custPhone").value.trim();
+      const food_instructions = (document.getElementById("foodInstructions")?.value || "").trim();
       const eta_minutes = parseInt(document.getElementById("etaSelect").value, 10);
       const ev_bay_reserved = document.getElementById("reserveEvCheck").checked;
 
@@ -651,6 +673,7 @@
         advance_paid,
         platform_fee: 10,
         balance_due_at_restaurant,
+        food_instructions,
         eta_minutes,
         ev_bay_reserved,
         payment_mode: "50% Online Advance + 50% At Hotel",
@@ -667,6 +690,7 @@
           "✅ Order sent to kitchen! Prep starts based on your " + eta_minutes + "-min ETA.";
         cart = [];
         selectedRestaurantId = null;
+        if (document.getElementById("foodInstructions")) document.getElementById("foodInstructions").value = "";
         renderRestaurants();
         setTimeout(() => {
           document.getElementById("orderStatusMsg").innerText = "";
@@ -766,6 +790,11 @@
             <p class="text-xs font-medium text-slate-700 bg-slate-50 p-2 rounded-lg">
               ${(o.items || []).map(i => i.name + " ×" + i.qty).join(", ")}
             </p>
+            ${o.food_instructions ? `
+              <p class="text-xs font-bold text-amber-950 bg-amber-50 border-l-4 border-amber-500 px-2.5 py-1.5 rounded-lg">
+                🍳 Food Note: ${o.food_instructions}
+              </p>
+            ` : ""}
 
             <div class="flex justify-between items-center pt-1 gap-2">
               <div class="text-xs text-slate-600 space-y-0.5">
