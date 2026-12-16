@@ -23,6 +23,15 @@
       </div>
     </div>
   </header>
+  <!-- ONE-TAP INSTALL BANNER -->
+  <div id="installBanner" class="hidden bg-slate-900 text-white px-4 py-2.5 text-xs">
+    <div class="max-w-xl mx-auto flex justify-between items-center gap-2">
+      <span>📲 Install <b>HighwayBite</b> for 1-tap highway pre-orders</span>
+      <button id="installAppBtn" onclick="triggerInstall()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold px-3 py-1.5 rounded-lg shrink-0">
+        Install App
+      </button>
+    </div>
+  </div>
 
   <!-- TRAVELER VIEW -->
   <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
@@ -175,6 +184,31 @@
     let currentSide = "ALL";
     let cart = [];
     let selectedRestaurantId = null;
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBanner").classList.remove("hidden");
+    });
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        document.getElementById("installBanner").classList.add("hidden");
+      }
+      deferredPrompt = null;
+    }
+
+    // Show manual tip on iPhone Safari where beforeinstallprompt isn't fired
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
+    if (isIos && !isStandalone) {
+      const banner = document.getElementById("installBanner");
+      banner.classList.remove("hidden");
+      banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
+    }
 
     async function init() {
       const [restRes, menuRes, evRes] = await Promise.all([
