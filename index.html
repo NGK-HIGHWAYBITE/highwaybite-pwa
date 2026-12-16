@@ -639,5 +639,67 @@
     }
     init();
   </script>
+  <!-- Footer Links -->
+<footer class="max-w-xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 border-t border-slate-200 mt-8 space-y-2">
+  <div class="flex flex-wrap justify-center gap-3 font-medium text-slate-600">
+    <button type="button" onclick="openPolicy('terms')" class="hover:text-orange-600 underline">Terms &amp; Conditions</button>
+    <button type="button" onclick="openPolicy('privacy')" class="hover:text-orange-600 underline">Privacy Policy</button>
+    <button type="button" onclick="openPolicy('refund')" class="hover:text-orange-600 underline">Refund &amp; Cancellation</button>
+    <button type="button" onclick="openPolicy('contact')" class="hover:text-orange-600 underline">Contact Us</button>
+  </div>
+  <p>© 2026 HighwayBite • Operated by N. Gopikrishna (Hyderabad, Telangana)</p>
+</footer>
+
+<!-- Policy Modal -->
+<div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[80vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h3 id="policyTitle" class="font-bold text-slate-900 text-sm"></h3>
+      <button type="button" onclick="closePolicy()" class="text-slate-500 font-bold text-base px-2">✕</button>
+    </div>
+    <div id="policyBody" class="text-xs text-slate-600 space-y-2 leading-relaxed"></div>
+  </div>
+</div>
+
+<script>
+  const POLICIES = {
+    terms: {
+      title: "Terms & Conditions",
+      body: `<p><b>1. Platform Role:</b> HighwayBite connects highway travelers with independent partner restaurants and EV charging pitstops. Food preparation, hygiene, and on-site EV charging services are provided directly by the respective partner pitstop.</p>
+             <p><b>2. Split Payment Model:</b> Travelers pay 50% of the food subtotal as an online advance plus a ₹10 platform convenience fee at the time of pre-order. The remaining 50% food balance is payable directly at the restaurant counter upon arrival.</p>
+             <p><b>3. ETA & EV Bays:</b> Kitchen preparation and EV bay holds are aligned to the traveler's selected arrival ETA. Delayed arrival beyond the pitstop grace window may affect food freshness or bay availability.</p>`
+    },
+    privacy: {
+      title: "Privacy Policy",
+      body: `<p>HighwayBite collects only the details needed to fulfill your pre-order and EV pitstop booking—such as your name, mobile number, selected restaurant, items, and arrival ETA.</p>
+             <p>Your contact and order details are shared strictly with your chosen partner restaurant to coordinate preparation and arrival, and are never sold to third parties.</p>`
+    },
+    refund: {
+      title: "Refund & Cancellation Policy",
+      body: `<p><b>Before Kitchen Preparation Starts:</b> If an order is declined by the restaurant or cancelled before the kitchen marks it <i>Preparing</i>, the 50% food advance is eligible for a full refund to the original payment method within 5–7 business days.</p>
+             <p><b>After Preparation Starts / No-Show:</b> Once fresh food preparation has started based on your ETA, the 50% advance is non-refundable. The ₹10 platform convenience fee is non-refundable once an order is placed.</p>`
+    },
+    contact: {
+      title: "Contact & Merchant Details",
+      body: `<p><b>Business Name:</b> HighwayBite (Sole Proprietorship)</p>
+             <p><b>Proprietor:</b> N. Gopikrishna</p>
+             <p><b>Phone / WhatsApp Support:</b> +91 70131 96831</p>
+             <p><b>Location:</b> Hyderabad, Telangana, India</p>`
+    }
+  };
+
+  function openPolicy(key) {
+    const p = POLICIES[key];
+    if (!p) return;
+    document.getElementById("policyTitle").innerText = p.title;
+    document.getElementById("policyBody").innerHTML = p.body;
+    document.getElementById("policyModal").classList.remove("hidden");
+  }
+
+  function closePolicy() {
+    document.getElementById("policyModal").classList.add("hidden");
+  }
+</script>
+
 </body>
 </html>
