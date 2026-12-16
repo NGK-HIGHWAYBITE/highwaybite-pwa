@@ -15,7 +15,7 @@
     <div class="max-w-xl mx-auto flex justify-between items-center">
       <div>
         <h1 class="text-xl font-extrabold tracking-tight">HighwayBite</h1>
-        <p class="text-xs text-orange-100">Pre-order Fresh Highway Food & EV Bays</p>
+        <p class="text-xs text-orange-100">NH-44 Fresh Food Pre-Order & EV Pitstops</p>
       </div>
       <div class="flex gap-1 bg-orange-700 p-1 rounded-lg text-xs font-semibold">
         <button id="tabTraveler" onclick="switchMode('traveler')" class="px-3 py-1.5 rounded bg-white text-orange-700">Traveler</button>
@@ -24,6 +24,7 @@
     </div>
   </header>
 
+  <!-- TRAVELER VIEW -->
   <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
     <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 space-y-3">
       <div class="flex justify-between items-center">
@@ -77,17 +78,90 @@
     </div>
   </main>
 
+  <!-- PARTNER DASHBOARD VIEW -->
   <main id="partnerView" class="hidden max-w-xl mx-auto p-4 space-y-4">
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
-      <div>
-        <h2 class="font-bold text-base">Kitchen Live Orders</h2>
-        <p class="text-xs text-slate-500">Sync food prep with traveler arrival ETA</p>
+    <!-- Partner Sub-Navigation -->
+    <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 text-xs font-bold">
+      <button id="subOrdersBtn" onclick="switchPartnerTab('orders')" class="py-2 rounded-lg bg-slate-900 text-white">Live Orders</button>
+      <button id="subEvBtn" onclick="switchPartnerTab('ev')" class="py-2 rounded-lg text-slate-600">EV Bays</button>
+      <button id="subOnboardBtn" onclick="switchPartnerTab('onboard')" class="py-2 rounded-lg text-slate-600">+ Add Pitstop</button>
+    </div>
+
+    <!-- SUB-TAB 1: LIVE ORDERS -->
+    <section id="partnerOrdersSection" class="space-y-3">
+      <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
+        <div>
+          <h2 class="font-bold text-base">Kitchen Live Orders</h2>
+          <p class="text-xs text-slate-500">Sync cooking start with traveler ETA</p>
+        </div>
+        <div class="flex gap-2">
+          <select id="orderFilterSelect" onchange="loadOrders()" class="text-xs border rounded-lg px-2 py-1.5 font-semibold bg-slate-50">
+            <option value="ACTIVE">Active Orders</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="ALL">All Orders</option>
+          </select>
+          <button onclick="loadOrders()" class="text-xs bg-orange-50 text-orange-700 border border-orange-200 px-3 py-1.5 rounded-lg font-bold">Refresh</button>
+        </div>
       </div>
-      <button onclick="loadOrders()" class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg font-semibold">Refresh</button>
-    </div>
-    <div id="partnerOrdersList" class="space-y-3">
-      <p class="text-center text-sm text-slate-500 py-6">Loading incoming orders...</p>
-    </div>
+
+      <!-- Summary Counters -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <p class="text-[11px] text-slate-400 font-bold uppercase">Pending</p>
+          <p id="statPending" class="text-lg font-extrabold text-amber-600">0</p>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <p class="text-[11px] text-slate-400 font-bold uppercase">Preparing</p>
+          <p id="statPreparing" class="text-lg font-extrabold text-blue-600">0</p>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+          <p class="text-[11px] text-slate-400 font-bold uppercase">Ready</p>
+          <p id="statReady" class="text-lg font-extrabold text-emerald-600">0</p>
+        </div>
+      </div>
+
+      <div id="partnerOrdersList" class="space-y-3">
+        <p class="text-center text-sm text-slate-500 py-6">Loading incoming orders...</p>
+      </div>
+    </section>
+
+    <!-- SUB-TAB 2: EV BAY MANAGEMENT -->
+    <section id="partnerEvSection" class="hidden space-y-3">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+        <h2 class="font-bold text-base">EV Charging Bay Control</h2>
+        <p class="text-xs text-slate-500">Update real-time available charger slots for highway travelers</p>
+      </div>
+      <div id="partnerEvList" class="space-y-3"></div>
+    </section>
+
+    <!-- SUB-TAB 3: 5-MINUTE RESTAURANT ONBOARDING -->
+    <section id="partnerOnboardSection" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <div>
+        <h2 class="font-bold text-base">Onboard New Highway Pitstop</h2>
+        <p class="text-xs text-slate-500">Add a restaurant & signature dish live in 2 minutes</p>
+      </div>
+      <input id="newRestName" type="text" placeholder="Restaurant Name (e.g., Hotel Surya Grand)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="newRestSide" class="border rounded-lg px-3 py-2 text-sm">
+          <option value="LHS">LHS (Hyd → Blr Left)</option>
+          <option value="RHS">RHS (Blr → Hyd Right)</option>
+        </select>
+        <input id="newRestStretch" type="text" placeholder="Location (e.g., Jadcherla)" class="border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <input id="newRestAmenities" type="text" placeholder="Amenities (e.g., Clean Washrooms, Family Dining, Parking)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+      <div class="border-t pt-2 space-y-2">
+        <p class="text-xs font-bold text-slate-500 uppercase">First Pre-Order Menu Item</p>
+        <input id="newItemName" type="text" placeholder="Dish Name (e.g., Special Chicken Biryani)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="newItemPrice" type="number" placeholder="Price ₹ (e.g., 220)" class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="newItemPrep" type="number" placeholder="Prep Mins (e.g., 15)" class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <button onclick="onboardPitstop()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
+        Publish Pitstop Live
+      </button>
+      <p id="onboardStatusMsg" class="text-xs text-center font-semibold text-emerald-700"></p>
+    </section>
   </main>
 
   <script>
@@ -251,29 +325,173 @@
       document.getElementById("partnerView").classList.toggle("hidden", isTraveler);
       document.getElementById("tabTraveler").className = isTraveler ? "px-3 py-1.5 rounded bg-white text-orange-700" : "px-3 py-1.5 rounded text-orange-100";
       document.getElementById("tabPartner").className = !isTraveler ? "px-3 py-1.5 rounded bg-white text-orange-700" : "px-3 py-1.5 rounded text-orange-100";
-      if (!isTraveler) loadOrders();
+      if (!isTraveler) {
+        loadOrders();
+        renderPartnerEv();
+      }
+    }
+
+    function switchPartnerTab(tab) {
+      document.getElementById("partnerOrdersSection").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("partnerEvSection").classList.toggle("hidden", tab !== "ev");
+      document.getElementById("partnerOnboardSection").classList.toggle("hidden", tab !== "onboard");
+
+      document.getElementById("subOrdersBtn").className = tab === "orders" ? "py-2 rounded-lg bg-slate-900 text-white" : "py-2 rounded-lg text-slate-600";
+      document.getElementById("subEvBtn").className = tab === "ev" ? "py-2 rounded-lg bg-slate-900 text-white" : "py-2 rounded-lg text-slate-600";
+      document.getElementById("subOnboardBtn").className = tab === "onboard" ? "py-2 rounded-lg bg-slate-900 text-white" : "py-2 rounded-lg text-slate-600";
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        PENDING: "bg-amber-100 text-amber-800",
+        ACCEPTED: "bg-indigo-100 text-indigo-800",
+        PREPARING: "bg-blue-100 text-blue-800",
+        READY: "bg-emerald-100 text-emerald-800",
+        COMPLETED: "bg-slate-200 text-slate-700"
+      };
+      return map[status] || "bg-slate-100 text-slate-700";
+    }
+
+    function getNextActionButton(order) {
+      const s = order.order_status || "PENDING";
+      if (s === "PENDING") return `<button onclick="updateOrderStatus('${order.id}', 'ACCEPTED')" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Accept Order</button>`;
+      if (s === "ACCEPTED") return `<button onclick="updateOrderStatus('${order.id}', 'PREPARING')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Start Cooking</button>`;
+      if (s === "PREPARING") return `<button onclick="updateOrderStatus('${order.id}', 'READY')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Mark Food Ready</button>`;
+      if (s === "READY") return `<button onclick="updateOrderStatus('${order.id}', 'COMPLETED')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Complete & Collect ₹${order.balance_due_at_restaurant}</button>`;
+      return `<span class="text-xs font-semibold text-slate-400">Handed Over</span>`;
+    }
+
+    async function updateOrderStatus(orderId, nextStatus) {
+      const { error } = await db.from("orders").update({ order_status: nextStatus }).eq("id", orderId);
+      if (error) alert("Update error: " + error.message);
+      else loadOrders();
     }
 
     async function loadOrders() {
-      const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(15);
+      const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(30);
+      const orders = data || [];
+
+      document.getElementById("statPending").innerText = orders.filter(o => (o.order_status || "PENDING") === "PENDING").length;
+      document.getElementById("statPreparing").innerText = orders.filter(o => o.order_status === "ACCEPTED" || o.order_status === "PREPARING").length;
+      document.getElementById("statReady").innerText = orders.filter(o => o.order_status === "READY").length;
+
+      const filter = document.getElementById("orderFilterSelect").value;
+      const filtered = orders.filter(o => {
+        const s = o.order_status || "PENDING";
+        if (filter === "ACTIVE") return s !== "COMPLETED";
+        if (filter === "COMPLETED") return s === "COMPLETED";
+        return true;
+      });
+
       const list = document.getElementById("partnerOrdersList");
-      if (!data || !data.length) {
-        list.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">No orders yet.</p>`;
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">No orders in this view.</p>`;
         return;
       }
-      list.innerHTML = data.map(o => `
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-1 text-sm">
-          <div class="flex justify-between font-bold">
-            <span>${o.customer_name} (${o.customer_phone})</span>
-            <span class="text-orange-600">ETA: ${o.eta_minutes} mins</span>
+
+      list.innerHTML = filtered.map(o => {
+        const rest = allRestaurants.find(r => r.id === o.restaurant_id);
+        const status = o.order_status || "PENDING";
+        return `
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2 text-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded ${getStatusBadge(status)}">${status}</span>
+                <p class="font-bold text-slate-900 mt-1">${o.customer_name} • <a href="tel:${o.customer_phone}" class="underline">${o.customer_phone}</a></p>
+                ${rest ? `<p class="text-[11px] text-slate-400">${rest.name} (${rest.highway_side})</p>` : ""}
+              </div>
+              <span class="text-xs font-extrabold bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1 rounded-lg">ETA: ${o.eta_minutes} mins</span>
+            </div>
+
+            <p class="text-xs font-medium text-slate-700 bg-slate-50 p-2 rounded-lg">
+              ${(o.items || []).map(i => i.name + " ×" + i.qty).join(", ")}
+            </p>
+
+            <div class="flex justify-between items-center pt-1">
+              <div class="text-xs text-slate-600">
+                <span>Paid: <b>₹${o.advance_paid}</b> | Collect: <b class="text-orange-700">₹${o.balance_due_at_restaurant}</b></span>
+                ${o.ev_bay_reserved ? `<span class="block text-emerald-700 font-bold">⚡ EV Bay Reserved</span>` : ""}
+              </div>
+              <div>${getNextActionButton(o)}</div>
+            </div>
           </div>
-          <p class="text-xs text-slate-600">${(o.items || []).map(i => i.name + " ×" + i.qty).join(", ")}</p>
-          <div class="flex justify-between text-xs pt-1 text-slate-500">
-            <span>Advance Paid: ₹${o.advance_paid} | Balance Due: ₹${o.balance_due_at_restaurant}</span>
-            <span>${o.ev_bay_reserved ? "⚡ EV Bay Reserved" : ""}</span>
+        `;
+      }).join("");
+    }
+
+    function renderPartnerEv() {
+      const container = document.getElementById("partnerEvList");
+      if (!allChargers.length) {
+        container.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">No EV chargers configured yet.</p>`;
+        return;
+      }
+      container.innerHTML = allChargers.map(c => {
+        const rest = allRestaurants.find(r => r.id === c.restaurant_id);
+        return `
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
+            <div>
+              <h3 class="font-bold text-sm">${rest ? rest.name : "Highway Pitstop"}</h3>
+              <p class="text-xs text-slate-500">${c.charger_type || "DC Fast Charger"} • Total Bays: ${c.total_bays}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeEvBays('${c.id}', ${c.available_bays - 1}, ${c.total_bays})" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-base">-</button>
+              <span class="font-extrabold text-emerald-700 text-sm w-12 text-center">${c.available_bays}/${c.total_bays}</span>
+              <button onclick="changeEvBays('${c.id}', ${c.available_bays + 1}, ${c.total_bays})" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-base">+</button>
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+    }
+
+    async function changeEvBays(chargerId, newVal, maxVal) {
+      if (newVal < 0 || newVal > maxVal) return;
+      const { error } = await db.from("ev_chargers").update({ available_bays: newVal }).eq("id", chargerId);
+      if (error) alert("EV update error: " + error.message);
+      else {
+        await init();
+        renderPartnerEv();
+      }
+    }
+
+    async function onboardPitstop() {
+      const name = document.getElementById("newRestName").value.trim();
+      const highway_side = document.getElementById("newRestSide").value;
+      const location_stretch = document.getElementById("newRestStretch").value.trim();
+      const amenitiesRaw = document.getElementById("newRestAmenities").value.trim();
+      const item_name = document.getElementById("newItemName").value.trim();
+      const price = parseInt(document.getElementById("newItemPrice").value, 10);
+      const prep_time_mins = parseInt(document.getElementById("newItemPrep").value, 10) || 15;
+
+      if (!name || !location_stretch || !item_name || !price) {
+        alert("Please fill Restaurant Name, Location, Dish Name, and Price.");
+        return;
+      }
+
+      const amenities = amenitiesRaw ? amenitiesRaw.split(",").map(s => s.trim()) : ["Clean Washrooms", "Parking"];
+
+      const { data: restData, error: restErr } = await db.from("restaurants").insert([{
+        name,
+        highway_side,
+        location_stretch,
+        amenities,
+        has_ev_charging: false,
+        is_open: true
+      }]).select().single();
+
+      if (restErr) { alert("Error adding restaurant: " + restErr.message); return; }
+
+      const { error: menuErr } = await db.from("menu_items").insert([{
+        restaurant_id: restData.id,
+        item_name,
+        price,
+        prep_time_mins,
+        is_available: true
+      }]);
+
+      if (menuErr) { alert("Error adding menu: " + menuErr.message); return; }
+
+      document.getElementById("onboardStatusMsg").innerText = "✅ " + name + " is now LIVE on HighwayBite!";
+      await init();
     }
 
     if ("serviceWorker" in navigator) {
