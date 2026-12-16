@@ -1,0 +1,9 @@
+{
+  "name": "HighwayBite",
+  "short_name": "HighwayBite",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ea580c",
+  "description": "Highway food pre-order and EV charging bay booking"
+}
