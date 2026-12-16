@@ -168,6 +168,15 @@
         <input id="newRestStretch" type="text" placeholder="Location (e.g., Jadcherla)" class="border rounded-lg px-3 py-2 text-sm" />
       </div>
       <input id="newRestAmenities" type="text" placeholder="Amenities (e.g., Clean Washrooms, Family Dining, Parking)" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <span id="gpsStatusText" class="text-slate-600">GPS Location: Fetching...</span>
+          <button type="button" onclick="capturePitstopLocation()" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg font-semibold">
+            📍 Refresh GPS
+          </button>
+        </div>
+        <input id="newRestLat" type="hidden" />
+        <input id="newRestLng" type="hidden" />
+
       <div class="border-t pt-2 space-y-2">
         <p class="text-xs font-bold text-slate-500 uppercase">First Pre-Order Menu Item</p>
         <input id="newItemName" type="text" placeholder="Dish Name (e.g., Special Chicken Biryani)" class="w-full border rounded-lg px-3 py-2 text-sm" />
@@ -176,6 +185,11 @@
           <input id="newItemPrep" type="number" placeholder="Prep Mins (e.g., 15)" class="border rounded-lg px-3 py-2 text-sm" />
         </div>
       </div>
+              <div id="extraMenuItems" class="space-y-2"></div>
+        <button type="button" onclick="addMenuRow()" class="text-xs font-bold text-orange-600 underline">
+          + Add Another Dish
+        </button>
+
       <button onclick="onboardPitstop()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
         Publish Pitstop Live
       </button>
@@ -593,19 +607,127 @@
       }
     }
 
-    async function onboardPitstop() {
-      const name = document.getElementById("newRestName").value.trim();
-      const highway_side = document.getElementById("newRestSide").value;
-      const location_stretch = document.getElementById("newRestStretch").value.trim();
-      const amenitiesRaw = document.getElementById("newRestAmenities").value.trim();
-      const item_name = document.getElementById("newItemName").value.trim();
-      const price = parseInt(document.getElementById("newItemPrice").value, 10);
-      const prep_time_mins = parseInt(document.getElementById("newItemPrep").value, 10) || 15;
+      function capturePitstopLocation() {
+    const status = document.getElementById("gpsStatusText");
+    if (!status) return;
+    if (!navigator.geolocation) {
+      status.innerText = "GPS not supported on this browser";
+      return;
+    }
+    status.innerText = "GPS Location: Capturing...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        document.getElementById("newRestLat").value = lat;
+        document.getElementById("newRestLng").value = lng;
+        status.innerText = `GPS Saved (${lat}, ${lng})`;
+      },
+      () => {
+        status.innerText = "GPS failed — turn on Location & tap Refresh GPS";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
-      if (!name || !location_stretch || !item_name || !price) {
-        alert("Please fill Restaurant Name, Location, Dish Name, and Price.");
-        return;
+  function addMenuRow() {
+    const container = document.getElementById("extraMenuItems");
+    if (!container) return;
+    const row = document.createElement("div");
+    row.className = "extra-dish-row space-y-2 border-t pt-2";
+    row.innerHTML = `
+      <div class="flex gap-2 items-center">
+        <input type="text" placeholder="Dish Name (e.g., Special Dosa)" class="extra-dish-name flex-1 border rounded-lg px-3 py-2 text-sm" />
+        <button type="button" onclick="this.closest('.extra-dish-row').remove()" class="text-xs text-red-600 font-bold px-2">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" placeholder="Price ₹ (e.g., 90)" class="extra-dish-price border rounded-lg px-3 py-2 text-sm" />
+        <input type="number" placeholder="Prep Mins (e.g., 10)" value="10" class="extra-dish-prep border rounded-lg px-3 py-2 text-sm" />
+      </div>
+    `;
+    container.appendChild(row);
+  }
+
+  async function onboardPitstop() {
+    const name = document.getElementById("newRestName").value.trim();
+    const highway_side = document.getElementById("newRestSide").value;
+    const location_stretch = document.getElementById("newRestStretch").value.trim();
+    const amenitiesRaw = document.getElementById("newRestAmenities").value.trim();
+    const lat = parseFloat(document.getElementById("newRestLat").value);
+    const lng = parseFloat(document.getElementById("newRestLng").value);
+
+    const firstName = document.getElementById("newItemName").value.trim();
+    const firstPrice = parseInt(document.getElementById("newItemPrice").value, 10);
+    const firstPrep = parseInt(document.getElementById("newItemPrep").value, 10) || 15;
+
+    const dishes = [];
+    if (firstName && firstPrice > 0) {
+      dishes.push({ item_name: firstName, price: firstPrice, prep_time_mins: firstPrep, is_available: true });
+    }
+
+    document.querySelectorAll("#extraMenuItems .extra-dish-row").forEach((row) => {
+      const dName = row.querySelector(".extra-dish-name").value.trim();
+      const dPrice = parseInt(row.querySelector(".extra-dish-price").value, 10);
+      const dPrep = parseInt(row.querySelector(".extra-dish-prep").value, 10) || 10;
+      if (dName && dPrice > 0) {
+        dishes.push({ item_name: dName, price: dPrice, prep_time_mins: dPrep, is_available: true });
       }
+    });
+
+    if (!name || !location_stretch || dishes.length === 0) {
+      alert("Please fill Restaurant Name, Location, and at least one Dish with Price.");
+      return;
+    }
+
+    const amenities = amenitiesRaw
+      ? amenitiesRaw.split(",").map((s) => s.trim())
+      : ["Clean Washrooms", "Family Dining"];
+
+    const { data: restData, error: restErr } = await db
+      .from("restaurants")
+      .insert([{
+        name,
+        highway_side,
+        location_stretch,
+        amenities,
+        has_ev_charging: false,
+        is_open: true,
+        ...(!isNaN(lat) ? { latitude: lat } : {}),
+        ...(!isNaN(lng) ? { longitude: lng } : {})
+      }])
+      .select()
+      .single();
+
+    if (restErr) {
+      alert("Error adding restaurant: " + restErr.message);
+      return;
+    }
+
+    const menuPayload = dishes.map((d) => ({
+      restaurant_id: restData.id,
+      ...d
+    }));
+
+    const { error: menuErr } = await db.from("menu_items").insert(menuPayload);
+    if (menuErr) {
+      alert("Error adding menu: " + menuErr.message);
+      return;
+    }
+
+    document.getElementById("newRestName").value = "";
+    document.getElementById("newRestStretch").value = "";
+    document.getElementById("newItemName").value = "";
+    document.getElementById("newItemPrice").value = "";
+    document.getElementById("extraMenuItems").innerHTML = "";
+    document.getElementById("onboardStatusMsg").innerText = `${name} is live with ${dishes.length} dish(es)!`;
+
+    await init();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(capturePitstopLocation, 800);
+  });
+
 
       const amenities = amenitiesRaw ? amenitiesRaw.split(",").map(s => s.trim()) : ["Clean Washrooms", "Parking"];
 
