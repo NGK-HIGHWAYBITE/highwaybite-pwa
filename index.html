@@ -48,6 +48,14 @@
         <button onclick="setSideFilter('RHS')" id="sideRHS" class="py-2 rounded-lg bg-slate-100 text-slate-700">RHS (Right)</button>
       </div>
     </div>
+  <!-- TRAVELER LIVE ORDER STATUS -->
+  <div id="travelerOrderBox" class="hidden bg-white p-4 rounded-xl shadow-sm border border-orange-200 space-y-2">
+    <div class="flex justify-between items-center">
+      <span class="text-xs font-bold uppercase text-orange-600">Live Order Status</span>
+      <button onclick="clearTrackedOrder()" class="text-xs text-slate-400 underline">Hide</button>
+    </div>
+    <div id="travelerOrderDetails" class="text-sm text-slate-700"></div>
+  </div>
 
     <div id="restaurantList" class="space-y-4">
       <p class="text-center text-sm text-slate-500 py-8">Loading HighwayBite pitstops...</p>
@@ -218,6 +226,72 @@
         alert("Invalid PIN. Opening Traveler view.");
       }
     }
+    const ACTIVE_ORDER_KEY = "highwaybite_active_order_id";
+    let activeOrderId = localStorage.getItem(ACTIVE_ORDER_KEY) || null;
+
+    const STATUS_BADGE = {
+      PENDING: "bg-amber-100 text-amber-800",
+      ACCEPTED: "bg-blue-100 text-blue-800",
+      PREPARING: "bg-orange-100 text-orange-800",
+      READY: "bg-emerald-100 text-emerald-800",
+      COMPLETED: "bg-slate-200 text-slate-700"
+    };
+
+    function renderTravelerOrder(order) {
+      const box = document.getElementById("travelerOrderBox");
+      const details = document.getElementById("travelerOrderDetails");
+      if (!box || !details) return;
+      if (!order) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      const badgeClass = STATUS_BADGE[order.status] || "bg-slate-100 text-slate-800";
+      details.innerHTML = `
+        <div class="flex justify-between items-center gap-2">
+          <div>
+            <div class="font-bold text-slate-900">Order #${order.id} • ETA ${order.eta_mins || "-"} mins</div>
+            <div class="text-xs text-slate-500">Total: ₹${order.total_amount || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${order.status}</span>
+        </div>
+      `;
+    }
+
+    async function loadTrackedOrder() {
+      if (!activeOrderId || typeof sb === "undefined") return;
+      const { data, error } = await sb
+        .from("orders")
+        .select("*")
+        .eq("id", activeOrderId)
+        .maybeSingle();
+      if (!error && data) renderTravelerOrder(data);
+    }
+
+    function clearTrackedOrder() {
+      activeOrderId = null;
+      localStorage.removeItem(ACTIVE_ORDER_KEY);
+      renderTravelerOrder(null);
+    }
+
+    window.trackHighwayBiteOrder = function (orderId) {
+      if (!orderId) return;
+      activeOrderId = String(orderId);
+      localStorage.setItem(ACTIVE_ORDER_KEY, activeOrderId);
+      loadTrackedOrder();
+    };
+
+    if (typeof sb !== "undefined") {
+      sb.channel("traveler-order-tracker")
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
+          if (activeOrderId && String(payload.new?.id) === String(activeOrderId)) {
+            renderTravelerOrder(payload.new);
+          }
+        })
+        .subscribe();
+    }
+
+    loadTrackedOrder();
 
     async function init() {
       const [restRes, menuRes, evRes] = await Promise.all([
