@@ -168,14 +168,14 @@
         <input id="newRestStretch" type="text" placeholder="Location (e.g., Jadcherla)" class="border rounded-lg px-3 py-2 text-sm" />
       </div>
       <input id="newRestAmenities" type="text" placeholder="Amenities (e.g., Clean Washrooms, Family Dining, Parking)" class="w-full border rounded-lg px-3 py-2 text-sm" />
-              <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-          <span id="gpsStatusText" class="text-slate-600">GPS Location: Fetching...</span>
-          <button type="button" onclick="capturePitstopLocation()" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg font-semibold">
-            📍 Refresh GPS
-          </button>
-        </div>
-        <input id="newRestLat" type="hidden" />
-        <input id="newRestLng" type="hidden" />
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+        <span id="gpsStatusText" class="text-slate-600">GPS Location: Fetching...</span>
+        <button type="button" onclick="capturePitstopLocation()" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg font-semibold">
+          📍 Refresh GPS
+        </button>
+      </div>
+      <input id="newRestLat" type="hidden" />
+      <input id="newRestLng" type="hidden" />
 
       <div class="border-t pt-2 space-y-2">
         <p class="text-xs font-bold text-slate-500 uppercase">First Pre-Order Menu Item</p>
@@ -185,10 +185,10 @@
           <input id="newItemPrep" type="number" placeholder="Prep Mins (e.g., 15)" class="border rounded-lg px-3 py-2 text-sm" />
         </div>
       </div>
-              <div id="extraMenuItems" class="space-y-2"></div>
-        <button type="button" onclick="addMenuRow()" class="text-xs font-bold text-orange-600 underline">
-          + Add Another Dish
-        </button>
+      <div id="extraMenuItems" class="space-y-2"></div>
+      <button type="button" onclick="addMenuRow()" class="text-xs font-bold text-orange-600 underline">
+        + Add Another Dish
+      </button>
 
       <button onclick="onboardPitstop()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">
         Publish Pitstop Live
@@ -274,8 +274,7 @@
       details.innerHTML = `
         <div class="flex justify-between items-center gap-2">
           <div>
-                        <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins</div>
-
+            <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins</div>
             <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
           </div>
           <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${status}</span>
@@ -450,7 +449,6 @@
         eta_minutes,
         ev_bay_reserved,
         payment_mode: "50% Online Advance + 50% At Hotel",
-
         order_status: "PENDING"
       }]).select().single();
 
@@ -558,7 +556,7 @@
               ${(o.items || []).map(i => i.name + " ×" + i.qty).join(", ")}
             </p>
 
-                        <div class="flex justify-between items-center pt-1 gap-2">
+            <div class="flex justify-between items-center pt-1 gap-2">
               <div class="text-xs text-slate-600 space-y-0.5">
                 <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
                   💳 ${o.payment_mode || "50% Online Advance + 50% At Hotel"}
@@ -568,7 +566,7 @@
               </div>
               <div>${getNextActionButton(o)}</div>
             </div>
-
+          </div>
         `;
       }).join("");
     }
@@ -607,221 +605,194 @@
       }
     }
 
-      function capturePitstopLocation() {
-    const status = document.getElementById("gpsStatusText");
-    if (!status) return;
-    if (!navigator.geolocation) {
-      status.innerText = "GPS not supported on this browser";
-      return;
-    }
-    status.innerText = "GPS Location: Capturing...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        document.getElementById("newRestLat").value = lat;
-        document.getElementById("newRestLng").value = lng;
-        status.innerText = `GPS Saved (${lat}, ${lng})`;
-      },
-      () => {
-        status.innerText = "GPS failed — turn on Location & tap Refresh GPS";
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  }
-
-  function addMenuRow() {
-    const container = document.getElementById("extraMenuItems");
-    if (!container) return;
-    const row = document.createElement("div");
-    row.className = "extra-dish-row space-y-2 border-t pt-2";
-    row.innerHTML = `
-      <div class="flex gap-2 items-center">
-        <input type="text" placeholder="Dish Name (e.g., Special Dosa)" class="extra-dish-name flex-1 border rounded-lg px-3 py-2 text-sm" />
-        <button type="button" onclick="this.closest('.extra-dish-row').remove()" class="text-xs text-red-600 font-bold px-2">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input type="number" placeholder="Price ₹ (e.g., 90)" class="extra-dish-price border rounded-lg px-3 py-2 text-sm" />
-        <input type="number" placeholder="Prep Mins (e.g., 10)" value="10" class="extra-dish-prep border rounded-lg px-3 py-2 text-sm" />
-      </div>
-    `;
-    container.appendChild(row);
-  }
-
-  async function onboardPitstop() {
-    const name = document.getElementById("newRestName").value.trim();
-    const highway_side = document.getElementById("newRestSide").value;
-    const location_stretch = document.getElementById("newRestStretch").value.trim();
-    const amenitiesRaw = document.getElementById("newRestAmenities").value.trim();
-    const lat = parseFloat(document.getElementById("newRestLat").value);
-    const lng = parseFloat(document.getElementById("newRestLng").value);
-
-    const firstName = document.getElementById("newItemName").value.trim();
-    const firstPrice = parseInt(document.getElementById("newItemPrice").value, 10);
-    const firstPrep = parseInt(document.getElementById("newItemPrep").value, 10) || 15;
-
-    const dishes = [];
-    if (firstName && firstPrice > 0) {
-      dishes.push({ item_name: firstName, price: firstPrice, prep_time_mins: firstPrep, is_available: true });
-    }
-
-    document.querySelectorAll("#extraMenuItems .extra-dish-row").forEach((row) => {
-      const dName = row.querySelector(".extra-dish-name").value.trim();
-      const dPrice = parseInt(row.querySelector(".extra-dish-price").value, 10);
-      const dPrep = parseInt(row.querySelector(".extra-dish-prep").value, 10) || 10;
-      if (dName && dPrice > 0) {
-        dishes.push({ item_name: dName, price: dPrice, prep_time_mins: dPrep, is_available: true });
+    function capturePitstopLocation() {
+      const status = document.getElementById("gpsStatusText");
+      if (!status) return;
+      if (!navigator.geolocation) {
+        status.innerText = "GPS not supported on this browser";
+        return;
       }
-    });
-
-    if (!name || !location_stretch || dishes.length === 0) {
-      alert("Please fill Restaurant Name, Location, and at least one Dish with Price.");
-      return;
+      status.innerText = "GPS Location: Capturing...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          document.getElementById("newRestLat").value = lat;
+          document.getElementById("newRestLng").value = lng;
+          status.innerText = `GPS Saved (${lat}, ${lng})`;
+        },
+        () => {
+          status.innerText = "GPS failed — turn on Location & tap Refresh GPS";
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
 
-    const amenities = amenitiesRaw
-      ? amenitiesRaw.split(",").map((s) => s.trim())
-      : ["Clean Washrooms", "Family Dining"];
-
-    const { data: restData, error: restErr } = await db
-      .from("restaurants")
-      .insert([{
-        name,
-        highway_side,
-        location_stretch,
-        amenities,
-        has_ev_charging: false,
-        is_open: true,
-        ...(!isNaN(lat) ? { latitude: lat } : {}),
-        ...(!isNaN(lng) ? { longitude: lng } : {})
-      }])
-      .select()
-      .single();
-
-    if (restErr) {
-      alert("Error adding restaurant: " + restErr.message);
-      return;
+    function addMenuRow() {
+      const container = document.getElementById("extraMenuItems");
+      if (!container) return;
+      const row = document.createElement("div");
+      row.className = "extra-dish-row space-y-2 border-t pt-2";
+      row.innerHTML = `
+        <div class="flex gap-2 items-center">
+          <input type="text" placeholder="Dish Name (e.g., Special Dosa)" class="extra-dish-name flex-1 border rounded-lg px-3 py-2 text-sm" />
+          <button type="button" onclick="this.closest('.extra-dish-row').remove()" class="text-xs text-red-600 font-bold px-2">✕</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" placeholder="Price ₹ (e.g., 90)" class="extra-dish-price border rounded-lg px-3 py-2 text-sm" />
+          <input type="number" placeholder="Prep Mins (e.g., 10)" value="10" class="extra-dish-prep border rounded-lg px-3 py-2 text-sm" />
+        </div>
+      `;
+      container.appendChild(row);
     }
 
-    const menuPayload = dishes.map((d) => ({
-      restaurant_id: restData.id,
-      ...d
-    }));
+    async function onboardPitstop() {
+      const name = document.getElementById("newRestName").value.trim();
+      const highway_side = document.getElementById("newRestSide").value;
+      const location_stretch = document.getElementById("newRestStretch").value.trim();
+      const amenitiesRaw = document.getElementById("newRestAmenities").value.trim();
+      const lat = parseFloat(document.getElementById("newRestLat").value);
+      const lng = parseFloat(document.getElementById("newRestLng").value);
 
-    const { error: menuErr } = await db.from("menu_items").insert(menuPayload);
-    if (menuErr) {
-      alert("Error adding menu: " + menuErr.message);
-      return;
-    }
+      const firstName = document.getElementById("newItemName").value.trim();
+      const firstPrice = parseInt(document.getElementById("newItemPrice").value, 10);
+      const firstPrep = parseInt(document.getElementById("newItemPrep").value, 10) || 15;
 
-    document.getElementById("newRestName").value = "";
-    document.getElementById("newRestStretch").value = "";
-    document.getElementById("newItemName").value = "";
-    document.getElementById("newItemPrice").value = "";
-    document.getElementById("extraMenuItems").innerHTML = "";
-    document.getElementById("onboardStatusMsg").innerText = `${name} is live with ${dishes.length} dish(es)!`;
+      const dishes = [];
+      if (firstName && firstPrice > 0) {
+        dishes.push({ item_name: firstName, price: firstPrice, prep_time_mins: firstPrep, is_available: true });
+      }
 
-    await init();
-  }
+      document.querySelectorAll("#extraMenuItems .extra-dish-row").forEach((row) => {
+        const dName = row.querySelector(".extra-dish-name").value.trim();
+        const dPrice = parseInt(row.querySelector(".extra-dish-price").value, 10);
+        const dPrep = parseInt(row.querySelector(".extra-dish-prep").value, 10) || 10;
+        if (dName && dPrice > 0) {
+          dishes.push({ item_name: dName, price: dPrice, prep_time_mins: dPrep, is_available: true });
+        }
+      });
 
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(capturePitstopLocation, 800);
-  });
+      if (!name || !location_stretch || dishes.length === 0) {
+        alert("Please fill Restaurant Name, Location, and at least one Dish with Price.");
+        return;
+      }
 
+      const amenities = amenitiesRaw
+        ? amenitiesRaw.split(",").map((s) => s.trim())
+        : ["Clean Washrooms", "Family Dining"];
 
-      const amenities = amenitiesRaw ? amenitiesRaw.split(",").map(s => s.trim()) : ["Clean Washrooms", "Parking"];
+      const { data: restData, error: restErr } = await db
+        .from("restaurants")
+        .insert([{
+          name,
+          highway_side,
+          location_stretch,
+          amenities,
+          has_ev_charging: false,
+          is_open: true,
+          ...(!isNaN(lat) ? { latitude: lat } : {}),
+          ...(!isNaN(lng) ? { longitude: lng } : {})
+        }])
+        .select()
+        .single();
 
-      const { data: restData, error: restErr } = await db.from("restaurants").insert([{
-        name,
-        highway_side,
-        location_stretch,
-        amenities,
-        has_ev_charging: false,
-        is_open: true
-      }]).select().single();
+      if (restErr) {
+        alert("Error adding restaurant: " + restErr.message);
+        return;
+      }
 
-      if (restErr) { alert("Error adding restaurant: " + restErr.message); return; }
-
-      const { error: menuErr } = await db.from("menu_items").insert([{
+      const menuPayload = dishes.map((d) => ({
         restaurant_id: restData.id,
-        item_name,
-        price,
-        prep_time_mins,
-        is_available: true
-      }]);
+        ...d
+      }));
 
-      if (menuErr) { alert("Error adding menu: " + menuErr.message); return; }
+      const { error: menuErr } = await db.from("menu_items").insert(menuPayload);
+      if (menuErr) {
+        alert("Error adding menu: " + menuErr.message);
+        return;
+      }
 
-      document.getElementById("onboardStatusMsg").innerText = "✅ " + name + " is now LIVE on HighwayBite!";
+      document.getElementById("newRestName").value = "";
+      document.getElementById("newRestStretch").value = "";
+      document.getElementById("newItemName").value = "";
+      document.getElementById("newItemPrice").value = "";
+      document.getElementById("extraMenuItems").innerHTML = "";
+      document.getElementById("onboardStatusMsg").innerText = "✅ " + name + " is live with " + dishes.length + " dish(es)!";
+
       await init();
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(capturePitstopLocation, 800);
+    });
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
     init();
   </script>
+
   <!-- Footer Links -->
-<footer class="max-w-xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 border-t border-slate-200 mt-8 space-y-2">
-  <div class="flex flex-wrap justify-center gap-3 font-medium text-slate-600">
-    <button type="button" onclick="openPolicy('terms')" class="hover:text-orange-600 underline">Terms &amp; Conditions</button>
-    <button type="button" onclick="openPolicy('privacy')" class="hover:text-orange-600 underline">Privacy Policy</button>
-    <button type="button" onclick="openPolicy('refund')" class="hover:text-orange-600 underline">Refund &amp; Cancellation</button>
-    <button type="button" onclick="openPolicy('contact')" class="hover:text-orange-600 underline">Contact Us</button>
-  </div>
-  <p>© 2026 HighwayBite • Operated by N. Gopikrishna (Hyderabad, Telangana)</p>
-</footer>
-
-<!-- Policy Modal -->
-<div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[80vh] overflow-y-auto">
-    <div class="flex justify-between items-center border-b pb-2">
-      <h3 id="policyTitle" class="font-bold text-slate-900 text-sm"></h3>
-      <button type="button" onclick="closePolicy()" class="text-slate-500 font-bold text-base px-2">✕</button>
+  <footer class="max-w-xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 border-t border-slate-200 mt-8 space-y-2">
+    <div class="flex flex-wrap justify-center gap-3 font-medium text-slate-600">
+      <button type="button" onclick="openPolicy('terms')" class="hover:text-orange-600 underline">Terms &amp; Conditions</button>
+      <button type="button" onclick="openPolicy('privacy')" class="hover:text-orange-600 underline">Privacy Policy</button>
+      <button type="button" onclick="openPolicy('refund')" class="hover:text-orange-600 underline">Refund &amp; Cancellation</button>
+      <button type="button" onclick="openPolicy('contact')" class="hover:text-orange-600 underline">Contact Us</button>
     </div>
-    <div id="policyBody" class="text-xs text-slate-600 space-y-2 leading-relaxed"></div>
+    <p>© 2026 HighwayBite • Operated by N. Gopikrishna (Hyderabad, Telangana)</p>
+  </footer>
+
+  <!-- Policy Modal -->
+  <div id="policyModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 id="policyTitle" class="font-bold text-slate-900 text-sm"></h3>
+        <button type="button" onclick="closePolicy()" class="text-slate-500 font-bold text-base px-2">✕</button>
+      </div>
+      <div id="policyBody" class="text-xs text-slate-600 space-y-2 leading-relaxed"></div>
+    </div>
   </div>
-</div>
 
-<script>
-  const POLICIES = {
-    terms: {
-      title: "Terms & Conditions",
-      body: `<p><b>1. Platform Role:</b> HighwayBite connects highway travelers with independent partner restaurants and EV charging pitstops. Food preparation, hygiene, and on-site EV charging services are provided directly by the respective partner pitstop.</p>
-             <p><b>2. Split Payment Model:</b> Travelers pay 50% of the food subtotal as an online advance plus a ₹10 platform convenience fee at the time of pre-order. The remaining 50% food balance is payable directly at the restaurant counter upon arrival.</p>
-             <p><b>3. ETA & EV Bays:</b> Kitchen preparation and EV bay holds are aligned to the traveler's selected arrival ETA. Delayed arrival beyond the pitstop grace window may affect food freshness or bay availability.</p>`
-    },
-    privacy: {
-      title: "Privacy Policy",
-      body: `<p>HighwayBite collects only the details needed to fulfill your pre-order and EV pitstop booking—such as your name, mobile number, selected restaurant, items, and arrival ETA.</p>
-             <p>Your contact and order details are shared strictly with your chosen partner restaurant to coordinate preparation and arrival, and are never sold to third parties.</p>`
-    },
-    refund: {
-      title: "Refund & Cancellation Policy",
-      body: `<p><b>Before Kitchen Preparation Starts:</b> If an order is declined by the restaurant or cancelled before the kitchen marks it <i>Preparing</i>, the 50% food advance is eligible for a full refund to the original payment method within 5–7 business days.</p>
-             <p><b>After Preparation Starts / No-Show:</b> Once fresh food preparation has started based on your ETA, the 50% advance is non-refundable. The ₹10 platform convenience fee is non-refundable once an order is placed.</p>`
-    },
-    contact: {
-      title: "Contact & Merchant Details",
-      body: `<p><b>Business Name:</b> HighwayBite (Sole Proprietorship)</p>
-             <p><b>Proprietor:</b> N. Gopikrishna</p>
-             <p><b>Phone / WhatsApp Support:</b> +91 70131 96831</p>
-             <p><b>Location:</b> Hyderabad, Telangana, India</p>`
+  <script>
+    const POLICIES = {
+      terms: {
+        title: "Terms & Conditions",
+        body: `<p><b>1. Platform Role:</b> HighwayBite connects highway travelers with independent partner restaurants and EV charging pitstops. Food preparation, hygiene, and on-site EV charging services are provided directly by the respective partner pitstop.</p>
+               <p><b>2. Split Payment Model:</b> Travelers pay 50% of the food subtotal as an online advance plus a ₹10 platform convenience fee at the time of pre-order. The remaining 50% food balance is payable directly at the restaurant counter upon arrival.</p>
+               <p><b>3. ETA & EV Bays:</b> Kitchen preparation and EV bay holds are aligned to the traveler's selected arrival ETA. Delayed arrival beyond the pitstop grace window may affect food freshness or bay availability.</p>`
+      },
+      privacy: {
+        title: "Privacy Policy",
+        body: `<p>HighwayBite collects only the details needed to fulfill your pre-order and EV pitstop booking—such as your name, mobile number, selected restaurant, items, and arrival ETA.</p>
+               <p>Your contact and order details are shared strictly with your chosen partner restaurant to coordinate preparation and arrival, and are never sold to third parties.</p>`
+      },
+      refund: {
+        title: "Refund & Cancellation Policy",
+        body: `<p><b>Before Kitchen Preparation Starts:</b> If an order is declined by the restaurant or cancelled before the kitchen marks it <i>Preparing</i>, the 50% food advance is eligible for a full refund to the original payment method within 5–7 business days.</p>
+               <p><b>After Preparation Starts / No-Show:</b> Once fresh food preparation has started based on your ETA, the 50% advance is non-refundable. The ₹10 platform convenience fee is non-refundable once an order is placed.</p>`
+      },
+      contact: {
+        title: "Contact & Merchant Details",
+        body: `<p><b>Business Name:</b> HighwayBite (Sole Proprietorship)</p>
+               <p><b>Proprietor:</b> N. Gopikrishna</p>
+               <p><b>Phone / WhatsApp Support:</b> +91 70131 96831</p>
+               <p><b>Location:</b> Hyderabad, Telangana, India</p>`
+      }
+    };
+
+    function openPolicy(key) {
+      const p = POLICIES[key];
+      if (!p) return;
+      document.getElementById("policyTitle").innerText = p.title;
+      document.getElementById("policyBody").innerHTML = p.body;
+      document.getElementById("policyModal").classList.remove("hidden");
     }
-  };
 
-  function openPolicy(key) {
-    const p = POLICIES[key];
-    if (!p) return;
-    document.getElementById("policyTitle").innerText = p.title;
-    document.getElementById("policyBody").innerHTML = p.body;
-    document.getElementById("policyModal").classList.remove("hidden");
-  }
-
-  function closePolicy() {
-    document.getElementById("policyModal").classList.add("hidden");
-  }
-</script>
+    function closePolicy() {
+      document.getElementById("policyModal").classList.add("hidden");
+    }
+  </script>
 
 </body>
 </html>
