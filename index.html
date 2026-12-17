@@ -63,6 +63,24 @@
           Update GPS
         </button>
       </div>
+
+      <!-- SEARCH BAR & QUICK CATEGORIES -->
+      <div class="space-y-2 pt-1">
+        <input
+          id="searchInput"
+          type="text"
+          oninput="renderRestaurants()"
+          placeholder="🔍 Search restaurant, location, or dish (e.g., Dosa, Biryani)..."
+          class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:border-orange-500"
+        />
+        <div class="flex gap-1.5 overflow-x-auto pb-1 text-xs font-semibold">
+          <button type="button" onclick="setCategoryFilter('ALL')" id="catALL" class="px-3 py-1 rounded-full bg-orange-600 text-white shrink-0">All</button>
+          <button type="button" onclick="setCategoryFilter('tiffin')" id="cat_tiffin" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Tiffins / Dosa</button>
+          <button type="button" onclick="setCategoryFilter('biryani')" id="cat_biryani" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Biryani</button>
+          <button type="button" onclick="setCategoryFilter('meal')" id="cat_meal" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Meals</button>
+          <button type="button" onclick="setCategoryFilter('tea')" id="cat_tea" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Tea / Coffee</button>
+        </div>
+      </div>
     </div>
 
     <!-- TRAVELER LIVE ORDER STATUS -->
@@ -89,6 +107,19 @@
         <div class="flex justify-between font-semibold text-orange-700"><span>50% Food Advance (Pay Now):</span><span id="advanceText">₹0</span></div>
         <div class="flex justify-between font-semibold text-orange-700"><span>Platform Convenience Fee:</span><span>₹10</span></div>
         <div class="flex justify-between text-slate-500"><span>Balance at Restaurant on Arrival:</span><span id="balanceText">₹0</span></div>
+      </div>
+
+      <!-- DINE-IN VS CAR-SIDE PICKUP -->
+      <div class="space-y-1 pt-1">
+        <label class="block text-xs font-bold text-slate-700">🍽️ How would you like your order?</label>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button type="button" id="modeDineIn" onclick="setDiningMode('Dine-In (Table Ready)')" class="py-2 px-2 rounded-lg bg-orange-600 text-white">
+            🍽️ Dine-In (Table Ready)
+          </button>
+          <button type="button" id="modeCarPickup" onclick="setDiningMode('Car-Side Pickup')" class="py-2 px-2 rounded-lg bg-slate-100 text-slate-700">
+            🚗 Car-Side Pickup
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-1">
@@ -274,11 +305,48 @@
     let cachedOrders = [];
     let currentTrackedOrder = null;
     let currentSide = "ALL";
+    let currentCategory = "ALL";
+    let selectedDiningMode = "Dine-In (Table Ready)";
     let cart = [];
     let selectedRestaurantId = null;
     let deferredPrompt = null;
     let travelerCoords = null; // { lat, lng }
     let gpsWatchId = null;
+
+    function setDiningMode(mode) {
+      selectedDiningMode = mode;
+      const dineBtn = document.getElementById("modeDineIn");
+      const carBtn = document.getElementById("modeCarPickup");
+      if (dineBtn) {
+        dineBtn.className = mode === "Dine-In (Table Ready)"
+          ? "py-2 px-2 rounded-lg bg-orange-600 text-white"
+          : "py-2 px-2 rounded-lg bg-slate-100 text-slate-700";
+      }
+      if (carBtn) {
+        carBtn.className = mode === "Car-Side Pickup"
+          ? "py-2 px-2 rounded-lg bg-orange-600 text-white"
+          : "py-2 px-2 rounded-lg bg-slate-100 text-slate-700";
+      }
+    }
+
+    function setCategoryFilter(cat) {
+      currentCategory = cat;
+      const buttons = {
+        ALL: "catALL",
+        tiffin: "cat_tiffin",
+        biryani: "cat_biryani",
+        meal: "cat_meal",
+        tea: "cat_tea"
+      };
+      Object.entries(buttons).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = key === cat
+          ? "px-3 py-1 rounded-full bg-orange-600 text-white shrink-0"
+          : "px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0";
+      });
+      renderRestaurants();
+    }
 
     function haversineKm(lat1, lon1, lat2, lon2) {
       const toRad = (v) => (v * Math.PI) / 180;
@@ -443,6 +511,7 @@
       const balanceDue = order.balance_due_at_restaurant ?? (foodTotal - advancePaid);
       const paidOnline = advancePaid + platformFee;
       const created = order.created_at ? new Date(order.created_at).toLocaleString("en-IN") : "Just now";
+      const diningText = order.dining_mode || "Dine-In (Table Ready)";
 
       document.getElementById("receiptBody").innerHTML = `
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
@@ -457,6 +526,7 @@
           <p class="font-bold text-slate-900">${rest ? rest.name : "HighwayBite Partner Pitstop"}</p>
           ${rest ? `<p class="text-slate-500">${rest.highway_side} • ${rest.location_stretch}</p>` : ""}
           <p class="text-slate-600 pt-1"><b>Traveler:</b> ${order.customer_name} (${order.customer_phone})</p>
+          <p class="text-slate-600"><b>Service Mode:</b> ${diningText}</p>
           <p class="text-slate-600"><b>Arrival ETA:</b> ${order.eta_minutes} mins ${order.distance_km ? `(~${order.distance_km} km away)` : ""} ${order.ev_bay_reserved ? "• ⚡ EV Bay Reserved" : ""}</p>
           ${order.food_instructions ? `<p class="text-amber-900 bg-amber-50 border-l-2 border-amber-500 px-2 py-1 rounded mt-1"><b>🍳 Food Note:</b> ${order.food_instructions}</p>` : ""}
         </div>
@@ -505,6 +575,7 @@
       const badgeClass = STATUS_BADGE[status] || "bg-slate-100 text-slate-800";
       const eta = order.eta_minutes ?? order.eta_mins ?? "-";
       const total = order.food_total ?? order.total_amount ?? 0;
+      const diningLabel = order.dining_mode ? ` • ${order.dining_mode}` : "";
 
       const rest = allRestaurants.find(r => String(r.id) === String(order.restaurant_id));
       let liveDistText = order.distance_km ? ` • ~${order.distance_km} km` : "";
@@ -517,7 +588,7 @@
         <div class="flex justify-between items-center gap-2">
           <div>
             <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins${liveDistText}</div>
-            <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
+            <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${diningLabel}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
             <button type="button" onclick="openReceiptById('${order.id}')" class="mt-1.5 inline-block text-xs font-bold text-orange-700 underline">
               🧾 View Order Receipt
             </button>
@@ -602,12 +673,31 @@
     function renderRestaurants() {
       const evOnly = document.getElementById("evOnlyFilter").checked;
       const vegOnly = document.getElementById("vegOnlyFilter").checked;
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const container = document.getElementById("restaurantList");
+
       const filtered = allRestaurants.filter(r => {
         const sideMatch = currentSide === "ALL" || r.highway_side === currentSide;
         const evMatch = !evOnly || r.has_ev_charging;
         const vegMatch = !vegOnly || Boolean(r.is_pure_veg);
-        return sideMatch && evMatch && vegMatch;
+        const rMenus = allMenus.filter(m => m.restaurant_id === r.id);
+
+        const searchMatch = !query ||
+          (r.name || "").toLowerCase().includes(query) ||
+          (r.location_stretch || "").toLowerCase().includes(query) ||
+          rMenus.some(m => (m.item_name || "").toLowerCase().includes(query));
+
+        const catMatch = currentCategory === "ALL" ||
+          rMenus.some(m => {
+            const item = (m.item_name || "").toLowerCase();
+            if (currentCategory === "tiffin") return /dosa|idli|vada|poori|upma|tiffin|uttapam|bonda/.test(item);
+            if (currentCategory === "biryani") return /biryani|pulao|mandi/.test(item);
+            if (currentCategory === "meal") return /meal|thali|rice|curd|curry/.test(item);
+            if (currentCategory === "tea") return /tea|coffee|chai|milk|juice/.test(item);
+            return true;
+          });
+
+        return sideMatch && evMatch && vegMatch && searchMatch && catMatch;
       });
 
       if (!filtered.length) {
@@ -779,12 +869,16 @@
         order_status: "PENDING"
       };
 
-      const gpsPayload = travelerCoords
-        ? { ...basePayload, customer_lat: travelerCoords.lat, customer_lng: travelerCoords.lng, ...(distance_km != null ? { distance_km } : {}) }
-        : basePayload;
+      const fullPayload = {
+        ...basePayload,
+        dining_mode: selectedDiningMode,
+        ...(travelerCoords
+          ? { customer_lat: travelerCoords.lat, customer_lng: travelerCoords.lng, ...(distance_km != null ? { distance_km } : {}) }
+          : {})
+      };
 
-      let { data, error } = await db.from("orders").insert([gpsPayload]).select().single();
-      if (error && travelerCoords) {
+      let { data, error } = await db.from("orders").insert([fullPayload]).select().single();
+      if (error) {
         ({ data, error } = await db.from("orders").insert([basePayload]).select().single());
       }
 
@@ -792,6 +886,8 @@
         alert("Order error: " + error.message);
       } else {
         if (data && data.id) {
+          const trackedObj = { ...data, dining_mode: data.dining_mode || selectedDiningMode };
+          renderTravelerOrder(trackedObj);
           window.trackHighwayBiteOrder(data.id);
         }
         document.getElementById("orderStatusMsg").innerText =
@@ -889,6 +985,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded ${getStatusBadge(status)}">${status}</span>
+                  ${o.dining_mode ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${o.dining_mode}</span>` : ""}
                   <button type="button" onclick="openReceiptById('${o.id}')" class="text-[11px] font-bold text-slate-600 underline">🧾 Receipt</button>
                   ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline">📍 GPS Map</a>` : ""}
                 </div>
