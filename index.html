@@ -788,6 +788,28 @@
       return { km: km.toFixed(1), driveMins };
     }
 
+    function buildHighwayProgressBar(distanceKm, labelRight = "Hotel Pitstop", maxKm = 40) {
+      const dist = distanceKm != null && !Number.isNaN(Number(distanceKm)) ? Number(distanceKm) : null;
+      const pct = dist == null
+        ? 50
+        : Math.max(6, Math.min(92, Math.round((1 - Math.min(dist, maxKm) / maxKm) * 100)));
+      const badge = dist != null ? `${dist.toFixed(1)} km left` : "On the way";
+
+      return `
+        <div class="mt-2.5 bg-slate-900 rounded-xl p-2.5 text-white">
+          <div class="flex justify-between text-[10px] text-slate-300 font-semibold mb-1.5">
+            <span>🛣️ Your Car</span>
+            <span class="text-amber-400 font-bold">${badge}</span>
+            <span>🏨 ${labelRight}</span>
+          </div>
+          <div class="relative h-2 bg-slate-700 rounded-full">
+            <div class="absolute left-0 top-0 h-2 bg-orange-500 rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+            <div class="absolute -top-2.5 -translate-x-1/2 text-base transition-all duration-500" style="left: ${pct}%;">🚗</div>
+          </div>
+        </div>
+      `;
+    }
+
     function captureTravelerLocation(forceHighAccuracy = false) {
       const statusEl = document.getElementById("travelerGpsStatus");
       if (!navigator.geolocation) {
@@ -1017,10 +1039,12 @@
       const diningLabel = order.dining_mode ? ` • ${order.dining_mode}` : "";
 
       const rest = allRestaurants.find(r => String(r.id) === String(order.restaurant_id));
+      let liveDistKm = order.distance_km;
       let liveDistText = order.distance_km ? ` • ~${order.distance_km} km` : "";
       if (travelerCoords && rest && rest.latitude != null && rest.longitude != null) {
-        const km = haversineKm(travelerCoords.lat, travelerCoords.lng, Number(rest.latitude), Number(rest.longitude)).toFixed(1);
-        liveDistText = ` • 📍 ${km} km away`;
+        const calcKm = haversineKm(travelerCoords.lat, travelerCoords.lng, Number(rest.latitude), Number(rest.longitude));
+        liveDistKm = calcKm.toFixed(1);
+        liveDistText = ` • 📍 ${liveDistKm} km away`;
       }
 
       const isReviewed = Boolean(localStorage.getItem("hb_reviewed_" + order.id));
@@ -1051,6 +1075,7 @@
           </div>
           <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${status}</span>
         </div>
+        ${buildHighwayProgressBar(liveDistKm, rest ? rest.name : "Pitstop")}
       `;
     }
 
@@ -1525,6 +1550,8 @@
                 🍳 Food Note: ${o.food_instructions}
               </p>
             ` : ""}
+
+            ${buildHighwayProgressBar(o.distance_km, "Kitchen")}
 
             <div class="flex justify-between items-center pt-1 gap-2">
               <div class="text-xs text-slate-600 space-y-0.5">
