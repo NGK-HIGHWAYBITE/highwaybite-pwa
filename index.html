@@ -345,6 +345,14 @@
       </button>
     </div>
 
+    <!-- ACTIVE PARTNER BAR -->
+    <div id="partnerActiveBar" class="hidden bg-slate-900 text-white px-3.5 py-2.5 rounded-xl flex justify-between items-center text-xs">
+      <span id="partnerActiveName" class="font-extrabold text-amber-400 truncate">Admin Mode</span>
+      <button type="button" onclick="logoutPartner()" class="text-[11px] bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg font-bold shrink-0">
+        Switch / Logout
+      </button>
+    </div>
+
     <!-- Partner Sub-Navigation -->
     <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 text-xs font-bold">
       <button id="subOrdersBtn" onclick="switchPartnerTab('orders')" class="py-2 rounded-lg bg-slate-900 text-white">Orders</button>
@@ -580,6 +588,45 @@
     </div>
   </div>
 
+  <!-- PARTNER LOGIN MODAL -->
+  <div id="partnerLoginModal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-start border-b pb-2">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-base">Partner Dashboard Login</h3>
+          <p class="text-[11px] text-slate-500">Select your hotel &amp; enter your 4-digit PIN</p>
+        </div>
+        <button type="button" onclick="closePartnerLoginModal()" class="text-slate-400 font-bold text-base px-1">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="space-y-1">
+          <label for="partnerHotelSelect" class="block font-bold text-slate-700">Select Your Hotel</label>
+          <select id="partnerHotelSelect" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-slate-50 font-semibold">
+            <option value="">-- Choose Hotel --</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="partnerPinInput" class="block font-bold text-slate-700">4-Digit Partner PIN</label>
+          <input
+            id="partnerPinInput"
+            type="password"
+            inputmode="numeric"
+            placeholder="Enter PIN"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-slate-50 tracking-widest font-bold"
+          />
+        </div>
+
+        <p id="partnerLoginError" class="hidden text-red-600 font-bold text-xs"></p>
+
+        <button type="button" onclick="submitPartnerLogin()" class="w-full bg-slate-950 hover:bg-slate-800 text-amber-400 font-extrabold py-3 rounded-xl text-sm shadow">
+          Unlock Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ORDER RECEIPT MODAL -->
   <div id="receiptModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3 max-h-[85vh] overflow-y-auto">
@@ -685,6 +732,9 @@
     let deferredPrompt = null;
     let travelerCoords = null;
     let gpsWatchId = null;
+    let activePartnerRestaurant = null;
+    let isAdminPartner = false;
+    const PARTNER_SESSION_KEY = "highwaybite_partner_session";
 
     const ORDER_HISTORY_KEY = "highwaybite_order_history";
     const SAVED_CAR_KEY = "highwaybite_saved_car";
@@ -1205,14 +1255,103 @@
       banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
     }
 
-    if (new URLSearchParams(window.location.search).get("partner") === "1") {
-      const pin = prompt("Enter HighwayBite Partner PIN:");
-      if (pin === "4400") {
-        document.getElementById("modeSwitch").classList.remove("hidden");
-        switchMode("partner");
-      } else {
-        alert("Invalid PIN. Opening Traveler view.");
+    function checkPartnerAccess() {
+      const isPartnerUrl = new URLSearchParams(window.location.search).get("partner") === "1";
+      const savedSession = localStorage.getItem(PARTNER_SESSION_KEY);
+      if (!isPartnerUrl) return;
+
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed.mode === "admin") {
+            applyPartnerSession(null, true);
+            return;
+          }
+          if (parsed.mode === "hotel" && parsed.restaurant_id) {
+            const matched = allRestaurants.find(r => String(r.id) === String(parsed.restaurant_id));
+            if (matched) {
+              applyPartnerSession(matched, false);
+              return;
+            }
+          }
+        } catch (e) {}
       }
+      openPartnerLoginModal();
+    }
+
+    function openPartnerLoginModal() {
+      const select = document.getElementById("partnerHotelSelect");
+      const errEl = document.getElementById("partnerLoginError");
+      const pinEl = document.getElementById("partnerPinInput");
+      if (!select) return;
+
+      select.innerHTML = `<option value="">-- Choose Hotel --</option>` +
+        allRestaurants.map(r => `<option value="${r.id}">${r.name} (${r.location_stretch})</option>`).join("") +
+        `<option value="__ADMIN__">🔑 Admin (All Hotels)</option>`;
+
+      if (errEl) { errEl.innerText = ""; errEl.classList.add("hidden"); }
+      if (pinEl) pinEl.value = "";
+      document.getElementById("partnerLoginModal")?.classList.remove("hidden");
+    }
+
+    function closePartnerLoginModal() {
+      document.getElementById("partnerLoginModal")?.classList.add("hidden");
+    }
+
+    function submitPartnerLogin() {
+      const selectedId = document.getElementById("partnerHotelSelect")?.value || "";
+      const enteredPin = (document.getElementById("partnerPinInput")?.value || "").trim();
+      const errEl = document.getElementById("partnerLoginError");
+      const showError = (msg) => {
+        if (!errEl) return;
+        errEl.innerText = msg;
+        errEl.classList.remove("hidden");
+      };
+
+      if (!selectedId) return showError("Please select your hotel.");
+      if (!enteredPin) return showError("Please enter your 4-digit PIN.");
+
+      if (selectedId === "__ADMIN__") {
+        if (enteredPin === "4400") {
+          localStorage.setItem(PARTNER_SESSION_KEY, JSON.stringify({ mode: "admin" }));
+          closePartnerLoginModal();
+          applyPartnerSession(null, true);
+        } else {
+          showError("Invalid Admin PIN.");
+        }
+        return;
+      }
+
+      const hotel = allRestaurants.find(r => String(r.id) === String(selectedId));
+      if (!hotel) return showError("Hotel not found.");
+
+      if (hotel.partner_pin && String(hotel.partner_pin).trim() === enteredPin) {
+        localStorage.setItem(PARTNER_SESSION_KEY, JSON.stringify({ mode: "hotel", restaurant_id: hotel.id }));
+        closePartnerLoginModal();
+        applyPartnerSession(hotel, false);
+      } else {
+        showError("Invalid PIN for " + hotel.name + ".");
+      }
+    }
+
+    function applyPartnerSession(restaurant, adminFlag) {
+      activePartnerRestaurant = restaurant;
+      isAdminPartner = adminFlag;
+      document.getElementById("modeSwitch")?.classList.remove("hidden");
+      const activeBar = document.getElementById("partnerActiveBar");
+      const activeName = document.getElementById("partnerActiveName");
+      const onboardBtn = document.getElementById("subOnboardBtn");
+      if (activeBar) activeBar.classList.remove("hidden");
+      if (activeName) activeName.innerText = adminFlag ? "🔑 Admin Mode (All Hotels)" : `🏨 ${restaurant.name}`;
+      if (onboardBtn) onboardBtn.classList.toggle("hidden", !adminFlag);
+      switchMode("partner");
+    }
+
+    function logoutPartner() {
+      localStorage.removeItem(PARTNER_SESSION_KEY);
+      activePartnerRestaurant = null;
+      isAdminPartner = false;
+      openPartnerLoginModal();
     }
 
     const ACTIVE_ORDER_KEY = "highwaybite_active_order_id";
@@ -1326,7 +1465,6 @@
       const status = order.order_status || order.status || "PENDING";
       const hiddenIds = getHiddenOrderIds();
 
-      // AUTO-HIDE COMPLETED, CANCELLED, OR MANUALLY HIDDEN ORDERS FROM HOME SCREEN
       if (status === "COMPLETED" || status === "CANCELLED" || hiddenIds.includes(String(order.id))) {
         box.classList.add("hidden");
         if (activeOrderId && String(activeOrderId) === String(order.id) && (status === "COMPLETED" || status === "CANCELLED")) {
@@ -1418,12 +1556,12 @@
     };
 
     db.channel("highwaybite-live-orders")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => {
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (payload) => {
         const partnerVisible = !document.getElementById("partnerView").classList.contains("hidden");
-        if (partnerVisible) {
-          triggerNewOrderAlert();
-          loadOrders();
-        }
+        if (!partnerVisible) return;
+        if (activePartnerRestaurant && String(payload.new?.restaurant_id) !== String(activePartnerRestaurant.id)) return;
+        triggerNewOrderAlert();
+        loadOrders();
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
         if (activeOrderId && String(payload.new?.id) === String(activeOrderId)) {
@@ -1448,6 +1586,7 @@
       allMenus = partnerAllMenus.filter(m => m.is_available !== false);
       allChargers = evRes.data || [];
       allReviews = revRes.data || [];
+      checkPartnerAccess();
       renderRestaurants();
       renderOrderHistory();
       loadTrackedOrder();
@@ -1794,11 +1933,14 @@
     function renderPartnerMenu() {
       const container = document.getElementById("partnerMenuList");
       if (!container) return;
-      if (!partnerAllMenus.length) {
+      const visibleMenus = activePartnerRestaurant
+        ? partnerAllMenus.filter(m => String(m.restaurant_id) === String(activePartnerRestaurant.id))
+        : partnerAllMenus;
+      if (!visibleMenus.length) {
         container.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">No menu items added yet.</p>`;
         return;
       }
-      container.innerHTML = partnerAllMenus.map(m => {
+      container.innerHTML = visibleMenus.map(m => {
         const rest = allRestaurants.find(r => String(r.id) === String(m.restaurant_id));
         const available = m.is_available !== false;
         const dietBadge = getDishDietBadge(m, rest);
@@ -1854,7 +1996,11 @@
     }
 
     async function loadOrders() {
-      const { data } = await db.from("orders").select("*").order("created_at", { ascending: false }).limit(30);
+      let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(30);
+      if (activePartnerRestaurant) {
+        query = query.eq("restaurant_id", activePartnerRestaurant.id);
+      }
+      const { data } = await query;
       const orders = data || [];
       cachedOrders = orders;
 
@@ -1929,11 +2075,15 @@
 
     function renderPartnerEv() {
       const container = document.getElementById("partnerEvList");
-      if (!allChargers.length) {
+      if (!container) return;
+      const visibleChargers = activePartnerRestaurant
+        ? allChargers.filter(c => String(c.restaurant_id) === String(activePartnerRestaurant.id))
+        : allChargers;
+      if (!visibleChargers.length) {
         container.innerHTML = `<p class="text-center text-sm text-slate-500 py-6">No EV chargers configured yet.</p>`;
         return;
       }
-      container.innerHTML = allChargers.map(c => {
+      container.innerHTML = visibleChargers.map(c => {
         const rest = allRestaurants.find(r => r.id === c.restaurant_id);
         return `
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center">
