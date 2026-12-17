@@ -128,7 +128,7 @@
       </div>
     </div>
 
-    <!-- TRAVELER LIVE ORDER STATUS (WITH CANCEL WINDOW) -->
+    <!-- TRAVELER LIVE ORDER STATUS (WITH CANCEL WINDOW & REVIEW BUTTON) -->
     <div id="travelerOrderBox" class="hidden bg-white p-4 rounded-xl shadow-sm border border-orange-200 space-y-2">
       <div class="flex justify-between items-center">
         <span class="text-xs font-bold uppercase text-orange-600">Live Order Status</span>
@@ -388,6 +388,67 @@
     </div>
   </div>
 
+  <!-- REVIEW MODAL -->
+  <div id="reviewModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <div>
+          <h3 class="font-extrabold text-slate-900 text-sm">Rate Your Pitstop Experience</h3>
+          <p id="reviewRestName" class="text-[11px] text-slate-500">HighwayBite Partner</p>
+        </div>
+        <button type="button" onclick="closeReviewModal()" class="text-slate-500 font-bold text-base px-2">✕</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs font-semibold text-slate-700">
+        <div class="flex justify-between items-center">
+          <span>🏨 Restaurant (Overall)</span>
+          <select id="rateOverall" class="border rounded-lg px-2 py-1 text-amber-600 font-bold">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+        </div>
+        <div class="flex justify-between items-center">
+          <span>🍛 Food Quality</span>
+          <select id="rateFood" class="border rounded-lg px-2 py-1 text-amber-600 font-bold">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+        </div>
+        <div class="flex justify-between items-center">
+          <span>🚻 Clean Washrooms</span>
+          <select id="rateWashroom" class="border rounded-lg px-2 py-1 text-amber-600 font-bold">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+        </div>
+        <div class="flex justify-between items-center">
+          <span>✨ Ambience &amp; Parking</span>
+          <select id="rateAmbience" class="border rounded-lg px-2 py-1 text-amber-600 font-bold">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+        </div>
+        <textarea id="reviewComment" rows="2" placeholder="Share a quick note about food, washrooms or ambience..." class="w-full border rounded-lg px-3 py-2 text-xs font-normal"></textarea>
+      </div>
+
+      <button type="button" onclick="submitReview()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs">
+        Submit Review
+      </button>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://dohinbjhbgchslvqpdft.supabase.co";
     const SUPABASE_KEY = "sb_publishable_SXha1HpFyGJwoFF9bf6ToQ_vpqH7DEw";
@@ -399,6 +460,7 @@
     let allChargers = [];
     let cachedOrders = [];
     let currentTrackedOrder = null;
+    let reviewingOrder = null;
     let currentSide = "ALL";
     let currentCategory = "ALL";
     let selectedDiningMode = "Dine-In (Table Ready)";
@@ -409,6 +471,47 @@
     let gpsWatchId = null;
 
     const ORDER_HISTORY_KEY = "highwaybite_order_history";
+
+    function openReviewModal(orderId) {
+      const order = currentTrackedOrder && String(currentTrackedOrder.id) === String(orderId)
+        ? currentTrackedOrder
+        : null;
+      if (!order) return;
+      reviewingOrder = order;
+      const rest = allRestaurants.find(r => String(r.id) === String(order.restaurant_id));
+      document.getElementById("reviewRestName").innerText = rest ? rest.name : "HighwayBite Pitstop";
+      document.getElementById("reviewModal").classList.remove("hidden");
+    }
+
+    function closeReviewModal() {
+      document.getElementById("reviewModal").classList.add("hidden");
+      reviewingOrder = null;
+    }
+
+    async function submitReview() {
+      if (!reviewingOrder) return;
+      const payload = {
+        order_id: reviewingOrder.id,
+        restaurant_id: reviewingOrder.restaurant_id,
+        customer_name: reviewingOrder.customer_name || "Traveler",
+        rating_overall: parseInt(document.getElementById("rateOverall").value, 10),
+        rating_food: parseInt(document.getElementById("rateFood").value, 10),
+        rating_washroom: parseInt(document.getElementById("rateWashroom").value, 10),
+        rating_ambience: parseInt(document.getElementById("rateAmbience").value, 10),
+        comment: document.getElementById("reviewComment").value.trim()
+      };
+
+      const { error } = await db.from("reviews").insert([payload]);
+      if (error) {
+        alert("Could not save review: " + error.message);
+      } else {
+        localStorage.setItem("hb_reviewed_" + reviewingOrder.id, "1");
+        document.getElementById("reviewComment").value = "";
+        closeReviewModal();
+        renderTravelerOrder(currentTrackedOrder);
+        alert("Thanks for your review!");
+      }
+    }
 
     function getOrderHistory() {
       try {
@@ -797,6 +900,8 @@
         liveDistText = ` • 📍 ${km} km away`;
       }
 
+      const isReviewed = Boolean(localStorage.getItem("hb_reviewed_" + order.id));
+
       details.innerHTML = `
         <div class="flex justify-between items-center gap-2">
           <div>
@@ -810,6 +915,14 @@
                 <button type="button" onclick="cancelTravelerOrder('${order.id}')" class="text-xs font-bold text-red-600 underline">
                   ✕ Cancel Order
                 </button>
+              ` : ""}
+              ${status === "COMPLETED" && !isReviewed ? `
+                <button type="button" onclick="openReviewModal('${order.id}')" class="text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-lg">
+                  ⭐ Rate &amp; Review
+                </button>
+              ` : ""}
+              ${status === "COMPLETED" && isReviewed ? `
+                <span class="text-xs font-bold text-emerald-700">✓ Reviewed</span>
               ` : ""}
             </div>
           </div>
