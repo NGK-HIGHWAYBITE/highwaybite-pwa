@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HighwayBite NH-44 — Highway Food Pre-Order & EV Pitstops</title>
+  <title>HighwayBite — Highway Food Pre-Order & EV Pitstops</title>
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="/manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -30,15 +30,23 @@
     <div class="max-w-xl mx-auto px-4 pt-3.5 pb-3 space-y-2.5">
       <div class="flex justify-between items-center gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black text-lg flex items-center justify-center shrink-0 shadow">
-            A
+          <!-- CREATIVE HB HIGHWAY BADGE LOGO -->
+          <div class="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-400 text-slate-950 flex flex-col items-center justify-center shrink-0 shadow-lg border border-amber-300 overflow-hidden group">
+            <!-- Highway Dash Lines Overlay -->
+            <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-slate-950/20 border-t border-dashed border-slate-950/30 w-full z-0"></div>
+            <div class="relative z-10 font-black tracking-tight leading-none text-center">
+              <span class="text-[13px] block -mb-0.5 font-extrabold text-slate-950">H</span>
+              <span class="text-[12px] block font-black text-slate-950">B</span>
+            </div>
+            <!-- Small Road Fork Dot -->
+            <div class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-slate-950"></div>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="text-base font-extrabold tracking-tight truncate">HighwayBite NH-44</h1>
+              <h1 class="text-base font-extrabold tracking-tight truncate bg-gradient-to-r from-white via-slate-100 to-amber-200 bg-clip-text text-transparent">HighwayBite</h1>
               <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[9px] font-black tracking-wider shrink-0">LIVE</span>
             </div>
-            <p class="text-[11px] text-slate-400 truncate">Hyderabad (Shamshabad) → Kurnool • 215 km</p>
+            <p class="text-[11px] text-slate-400 truncate">Hyderabad (Shamshabad) → Kurnool • 215 km • NH-44</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
