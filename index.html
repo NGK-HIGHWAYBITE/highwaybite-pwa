@@ -32,13 +32,11 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <!-- CREATIVE HB HIGHWAY BADGE LOGO -->
           <div class="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-yellow-400 text-slate-950 flex flex-col items-center justify-center shrink-0 shadow-lg border border-amber-300 overflow-hidden group">
-            <!-- Highway Dash Lines Overlay -->
             <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 bg-slate-950/20 border-t border-dashed border-slate-950/30 w-full z-0"></div>
             <div class="relative z-10 font-black tracking-tight leading-none text-center">
               <span class="text-[13px] block -mb-0.5 font-extrabold text-slate-950">H</span>
               <span class="text-[12px] block font-black text-slate-950">B</span>
             </div>
-            <!-- Small Road Fork Dot -->
             <div class="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-slate-950"></div>
           </div>
           <div class="min-w-0">
@@ -93,7 +91,6 @@
         </button>
       </div>
 
-      <!-- Distance Stats -->
       <div class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
           <p class="text-[9px] text-slate-400 font-bold uppercase">Covered</p>
@@ -109,7 +106,6 @@
         </div>
       </div>
 
-      <!-- Visual Road with Moving Car -->
       <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
         <div class="flex justify-between text-[10px] font-bold text-slate-300">
           <span>🟢 Shamshabad</span>
@@ -131,7 +127,7 @@
       </div>
     </section>
 
-    <!-- CORRIDOR POSITION SLIDER (DARK PROTOTYPE CARD) -->
+    <!-- CORRIDOR POSITION SLIDER -->
     <div id="corridorMapSection" class="bg-slate-950 text-white p-3.5 rounded-2xl shadow-md space-y-2.5 border border-slate-800">
       <div class="flex justify-between items-center text-[11px]">
         <span class="text-slate-300 font-semibold">Current Position:</span>
@@ -153,7 +149,6 @@
         <button type="button" onclick="jumpCorridor(125, 'Kothakota')" id="pill_125" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 shrink-0">Kothakota 125 km</button>
         <button type="button" onclick="jumpCorridor(215, 'Kurnool')" id="pill_215" class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700 shrink-0">Kurnool 215 km</button>
       </div>
-      <!-- 3 COMPACT HERO ACTION PILLS -->
       <div id="heroCardsSection" class="grid grid-cols-3 gap-2 pt-1">
         <button type="button" onclick="quickHeroAction('DINE_IN')" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl px-2 py-2 text-center transition">
           <p class="font-extrabold text-[11px] text-white leading-tight">Pre-Order Food</p>
@@ -184,7 +179,6 @@
         </button>
       </div>
 
-      <!-- QUICK PILL FILTERS -->
       <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
         <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 cursor-pointer">
           <input type="checkbox" id="evOnlyFilter" onchange="renderRestaurants()" class="rounded text-emerald-600" />
@@ -196,7 +190,6 @@
         </label>
       </div>
 
-      <!-- TRAVELER GPS BAR -->
       <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
         <span id="travelerGpsStatus" class="text-slate-600 font-medium truncate">📍 GPS: Checking your highway position...</span>
         <button type="button" onclick="captureTravelerLocation(true)" class="bg-slate-950 text-white px-2.5 py-1 rounded-lg font-semibold shrink-0 ml-2">
@@ -204,7 +197,6 @@
         </button>
       </div>
 
-      <!-- SEARCH BAR & VISUAL FOOD CATEGORY CIRCLES -->
       <div class="space-y-2.5 pt-0.5">
         <input
           id="searchInput"
@@ -238,7 +230,7 @@
       </div>
     </div>
 
-    <!-- TRAVELER LIVE ORDER STATUS (AUTO-HIDES WHEN COMPLETED/CANCELLED) -->
+    <!-- TRAVELER LIVE ORDER STATUS -->
     <div id="travelerOrderBox" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-orange-200 space-y-2">
       <div class="flex justify-between items-center">
         <span class="text-xs font-bold uppercase text-orange-600">Live Order Status</span>
@@ -247,7 +239,7 @@
       <div id="travelerOrderDetails" class="text-sm text-slate-700"></div>
     </div>
 
-    <!-- 1-TAP REORDER / RECENT ORDERS (HIDDEN ON HOME; AVAILABLE IN MENU DRAWER) -->
+    <!-- 1-TAP REORDER / RECENT ORDERS -->
     <div id="orderHistoryBox" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
       <div class="flex justify-between items-center">
         <span class="text-xs font-bold uppercase text-slate-600">🔁 Your Recent Orders (1-Tap Reorder)</span>
@@ -282,7 +274,6 @@
         <div class="flex justify-between text-slate-500"><span>Balance at Restaurant on Arrival:</span><span id="balanceText">₹0</span></div>
       </div>
 
-      <!-- DINE-IN VS CAR-SIDE PICKUP -->
       <div class="space-y-1 pt-1">
         <label class="block text-xs font-bold text-slate-700">🍽️ How would you like your order?</label>
         <div class="grid grid-cols-2 gap-2 text-xs font-bold">
@@ -386,9 +377,28 @@
 
     <!-- ACTIVE PARTNER BAR -->
     <div id="partnerActiveBar" class="hidden bg-slate-900 text-white px-3.5 py-2.5 rounded-xl flex justify-between items-center text-xs">
-      <span id="partnerActiveName" class="font-extrabold text-amber-400 truncate">Admin Mode</span>
+      <div class="min-w-0">
+        <span id="partnerActiveName" class="font-extrabold text-amber-400 truncate block">Admin Mode</span>
+        <span id="partnerSlugHint" class="text-[10px] text-slate-400 truncate block"></span>
+      </div>
       <button type="button" onclick="logoutPartner()" class="text-[11px] bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg font-bold shrink-0">
         Switch / Logout
+      </button>
+    </div>
+
+    <!-- HOTEL OPEN / CLOSED STATUS BAR -->
+    <div id="partnerHotelOpenBar" class="hidden bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center gap-2">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase">Restaurant Status</p>
+        <p id="partnerHotelOpenLabel" class="text-sm font-extrabold text-emerald-700">● OPEN FOR ORDERS</p>
+      </div>
+      <button
+        type="button"
+        id="partnerToggleOpenBtn"
+        onclick="togglePartnerHotelOpen()"
+        class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-red-600 hover:bg-red-700 shrink-0"
+      >
+        Mark Closed
       </button>
     </div>
 
@@ -418,7 +428,6 @@
         </div>
       </div>
 
-      <!-- Summary Counters -->
       <div class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-white p-2.5 rounded-xl border border-slate-200">
           <p class="text-[11px] text-slate-400 font-bold uppercase">Pending</p>
@@ -461,7 +470,7 @@
     <section id="partnerOnboardSection" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
       <div>
         <h2 class="font-bold text-base">Onboard New Highway Pitstop</h2>
-        <p class="text-xs text-slate-500">Add a restaurant & signature dish live in 2 minutes</p>
+        <p class="text-xs text-slate-500">Add a restaurant, partner PIN &amp; signature dish live</p>
       </div>
       <input id="newRestName" type="text" placeholder="Restaurant Name (e.g., Hotel Surya Grand)" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <div class="grid grid-cols-2 gap-2">
@@ -470,6 +479,10 @@
           <option value="RHS">RHS (Blr → Hyd Right)</option>
         </select>
         <input id="newRestStretch" type="text" placeholder="Location (e.g., Jadcherla)" class="border rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newRestSlug" type="text" placeholder="URL Slug (auto if blank)" class="border rounded-lg px-3 py-2 text-sm" />
+        <input id="newRestPin" type="text" maxlength="6" placeholder="4-Digit PIN (e.g., 1234)" class="border rounded-lg px-3 py-2 text-sm" />
       </div>
       <input id="newRestAmenities" type="text" placeholder="Amenities (e.g., Clean Washrooms, Family AC, Parking)" class="w-full border rounded-lg px-3 py-2 text-sm" />
       <label class="flex items-center gap-2 text-xs font-bold text-green-700 bg-green-50 border border-green-200 rounded-xl px-3 py-2.5 cursor-pointer">
@@ -505,7 +518,7 @@
     </section>
   </main>
 
-  <!-- FLOATING "VIEW CART" STICKY BAR (TRAVELER VIEW) -->
+  <!-- FLOATING "VIEW CART" STICKY BAR -->
   <div id="floatingCartBar" class="hidden fixed bottom-14 inset-x-0 z-20 px-4 pointer-events-none">
     <div class="max-w-xl mx-auto pointer-events-auto bg-slate-950 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 flex justify-between items-center gap-3">
       <div class="text-xs leading-tight">
@@ -518,7 +531,7 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR (TRAVELER VIEW) -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav id="bottomNavBar" class="fixed bottom-0 inset-x-0 bg-slate-950 border-t border-slate-800 shadow-lg z-30">
     <div class="max-w-xl mx-auto grid grid-cols-3 text-center text-[11px] font-bold">
       <button type="button" id="navRoadmap" onclick="setBottomTab('roadmap')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-400">
@@ -536,7 +549,7 @@
     </div>
   </nav>
 
-  <!-- ACCOUNT / PROFILE SLIDE-OUT DRAWER (SWIGGY / ZOMATO STYLE) -->
+  <!-- ACCOUNT / PROFILE SLIDE-OUT DRAWER -->
   <div id="accountDrawerBackdrop" class="hidden fixed inset-0 bg-black/50 z-50 flex justify-end" onclick="closeAccountDrawer()">
     <div class="bg-slate-50 w-full max-w-sm h-full shadow-2xl flex flex-col overflow-y-auto" onclick="event.stopPropagation()">
       <div class="bg-slate-950 text-white p-4 flex justify-between items-center sticky top-0 border-b border-slate-800">
@@ -548,7 +561,6 @@
       </div>
 
       <div class="p-4 space-y-4 text-xs">
-        <!-- 1. SAVED CAR DETAILS -->
         <section class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
           <p class="font-extrabold text-slate-900 text-sm">🚗 Saved Car Details</p>
           <p class="text-[11px] text-slate-500">Auto-fills during Car-Side Pickup checkout.</p>
@@ -559,7 +571,6 @@
           <p id="drawerCarSavedMsg" class="text-[11px] font-semibold text-emerald-700"></p>
         </section>
 
-        <!-- 2. MY PREVIOUS ORDERS -->
         <section class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
           <div class="flex justify-between items-center">
             <p class="font-extrabold text-slate-900 text-sm">🔁 My Previous Orders</p>
@@ -568,7 +579,6 @@
           <div id="drawerOrderHistory" class="space-y-2"></div>
         </section>
 
-        <!-- 3. PAYMENTS & REFUNDS -->
         <section class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
           <p class="font-extrabold text-slate-900 text-sm">💳 Payments, UPI &amp; Refunds</p>
           <p class="text-[11px] text-slate-600 leading-relaxed">
@@ -591,7 +601,6 @@
           </div>
         </section>
 
-        <!-- 4. HELP & SUPPORT -->
         <section class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
           <p class="font-extrabold text-slate-900 text-sm">🆘 Help &amp; Highway Support</p>
           <p class="text-[11px] text-slate-500">Facing an order issue on NH-44? Reach us directly:</p>
@@ -605,7 +614,6 @@
           </div>
         </section>
 
-        <!-- 5. PARTNER WITH US & POLICIES -->
         <section class="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2">
           <p class="font-extrabold text-slate-900 text-sm">📜 Policies &amp; More</p>
           <div class="flex flex-col divide-y divide-slate-100 font-semibold text-slate-700">
@@ -633,7 +641,7 @@
       <div class="flex justify-between items-start border-b pb-2">
         <div>
           <h3 class="font-extrabold text-slate-900 text-base">Partner Dashboard Login</h3>
-          <p class="text-[11px] text-slate-500">Select your hotel &amp; enter your 4-digit PIN</p>
+          <p id="partnerSlugSubtitle" class="text-[11px] text-slate-500">Select your hotel &amp; enter your 4-digit PIN</p>
         </div>
         <button type="button" onclick="closePartnerLoginModal()" class="text-slate-400 font-bold text-base px-1">✕</button>
       </div>
@@ -755,6 +763,7 @@
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allRestaurants = [];
+    let travelerRestaurants = [];
     let allMenus = [];
     let partnerAllMenus = [];
     let allChargers = [];
@@ -779,6 +788,14 @@
     const ORDER_HISTORY_KEY = "highwaybite_order_history";
     const SAVED_CAR_KEY = "highwaybite_saved_car";
     const HIDDEN_ORDERS_KEY = "highwaybite_hidden_order_ids";
+
+    function makeSlug(name, stretch) {
+      const base = `${name || ""} ${stretch || ""}`
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return base || "pitstop";
+    }
 
     function getHiddenOrderIds() {
       try {
@@ -1353,39 +1370,64 @@
       banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
     }
 
+    function getPartnerParam() {
+      const val = new URLSearchParams(window.location.search).get("partner");
+      return val ? val.trim() : "";
+    }
+
+    function findHotelBySlug(slugParam) {
+      if (!slugParam || slugParam === "1") return null;
+      const target = slugParam.toLowerCase();
+      return allRestaurants.find(r => {
+        const storedSlug = String(r.partner_slug || "").trim().toLowerCase();
+        const generatedSlug = makeSlug(r.name, r.location_stretch);
+        return storedSlug === target || generatedSlug === target;
+      }) || null;
+    }
+
     function checkPartnerAccess() {
-      const isPartnerUrl = new URLSearchParams(window.location.search).get("partner") === "1";
+      const partnerParam = getPartnerParam();
       const savedSession = localStorage.getItem(PARTNER_SESSION_KEY);
-      if (!isPartnerUrl) return;
+      if (!partnerParam) return;
+
+      const matchedBySlug = findHotelBySlug(partnerParam);
 
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession);
-          if (parsed.mode === "admin") {
+          if (parsed.mode === "admin" && partnerParam === "1") {
             applyPartnerSession(null, true);
             return;
           }
           if (parsed.mode === "hotel" && parsed.restaurant_id) {
             const matched = allRestaurants.find(r => String(r.id) === String(parsed.restaurant_id));
-            if (matched) {
+            if (matched && (!matchedBySlug || String(matched.id) === String(matchedBySlug.id))) {
               applyPartnerSession(matched, false);
               return;
             }
           }
         } catch (e) {}
       }
-      openPartnerLoginModal();
+      openPartnerLoginModal(matchedBySlug);
     }
 
-    function openPartnerLoginModal() {
+    function openPartnerLoginModal(preselectedHotel = null) {
       const select = document.getElementById("partnerHotelSelect");
       const errEl = document.getElementById("partnerLoginError");
       const pinEl = document.getElementById("partnerPinInput");
+      const subtitleEl = document.getElementById("partnerSlugSubtitle");
       if (!select) return;
 
       select.innerHTML = `<option value="">-- Choose Hotel --</option>` +
         allRestaurants.map(r => `<option value="${r.id}">${r.name} (${r.location_stretch})</option>`).join("") +
         `<option value="__ADMIN__">🔑 Admin (All Hotels)</option>`;
+
+      if (preselectedHotel) {
+        select.value = String(preselectedHotel.id);
+        if (subtitleEl) subtitleEl.innerText = `Partner Link: ${preselectedHotel.name} • Enter 4-digit PIN`;
+      } else if (subtitleEl) {
+        subtitleEl.innerText = "Select your hotel & enter your 4-digit PIN";
+      }
 
       if (errEl) { errEl.innerText = ""; errEl.classList.add("hidden"); }
       if (pinEl) pinEl.value = "";
@@ -1423,7 +1465,8 @@
       const hotel = allRestaurants.find(r => String(r.id) === String(selectedId));
       if (!hotel) return showError("Hotel not found.");
 
-      if (hotel.partner_pin && String(hotel.partner_pin).trim() === enteredPin) {
+      const expectedPin = hotel.partner_pin ? String(hotel.partner_pin).trim() : "1234";
+      if (expectedPin === enteredPin) {
         localStorage.setItem(PARTNER_SESSION_KEY, JSON.stringify({ mode: "hotel", restaurant_id: hotel.id }));
         closePartnerLoginModal();
         applyPartnerSession(hotel, false);
@@ -1432,16 +1475,73 @@
       }
     }
 
+    function renderPartnerHotelOpenBar() {
+      const bar = document.getElementById("partnerHotelOpenBar");
+      const label = document.getElementById("partnerHotelOpenLabel");
+      const btn = document.getElementById("partnerToggleOpenBtn");
+      if (!bar || !label || !btn) return;
+
+      if (!activePartnerRestaurant) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      const latest = allRestaurants.find(r => String(r.id) === String(activePartnerRestaurant.id)) || activePartnerRestaurant;
+      activePartnerRestaurant = latest;
+      const isOpen = latest.is_open !== false;
+
+      bar.classList.remove("hidden");
+      if (isOpen) {
+        label.innerText = "● OPEN FOR ORDERS";
+        label.className = "text-sm font-extrabold text-emerald-700";
+        btn.innerText = "Mark Closed";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-red-600 hover:bg-red-700 shrink-0";
+      } else {
+        label.innerText = "○ CLOSED (Hidden from Travelers)";
+        label.className = "text-sm font-extrabold text-red-600";
+        btn.innerText = "Mark Open";
+        btn.className = "px-3.5 py-2 rounded-xl text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shrink-0";
+      }
+    }
+
+    async function togglePartnerHotelOpen() {
+      if (!activePartnerRestaurant) return;
+      const currentOpen = activePartnerRestaurant.is_open !== false;
+      const nextOpen = !currentOpen;
+      const { error } = await db
+        .from("restaurants")
+        .update({ is_open: nextOpen })
+        .eq("id", activePartnerRestaurant.id);
+
+      if (error) {
+        alert("Could not update hotel status: " + error.message);
+        return;
+      }
+      activePartnerRestaurant.is_open = nextOpen;
+      await init();
+      renderPartnerHotelOpenBar();
+    }
+
     function applyPartnerSession(restaurant, adminFlag) {
       activePartnerRestaurant = restaurant;
       isAdminPartner = adminFlag;
       document.getElementById("modeSwitch")?.classList.remove("hidden");
       const activeBar = document.getElementById("partnerActiveBar");
       const activeName = document.getElementById("partnerActiveName");
+      const slugHint = document.getElementById("partnerSlugHint");
       const onboardBtn = document.getElementById("subOnboardBtn");
       if (activeBar) activeBar.classList.remove("hidden");
       if (activeName) activeName.innerText = adminFlag ? "🔑 Admin Mode (All Hotels)" : `🏨 ${restaurant.name}`;
+      if (slugHint) {
+        if (restaurant) {
+          const slug = restaurant.partner_slug || makeSlug(restaurant.name, restaurant.location_stretch);
+          slugHint.innerText = `Link: ?partner=${slug}`;
+        } else {
+          slugHint.innerText = "";
+        }
+      }
       if (onboardBtn) onboardBtn.classList.toggle("hidden", !adminFlag);
+      renderPartnerHotelOpenBar();
       switchMode("partner");
     }
 
@@ -1449,7 +1549,8 @@
       localStorage.removeItem(PARTNER_SESSION_KEY);
       activePartnerRestaurant = null;
       isAdminPartner = false;
-      openPartnerLoginModal();
+      const matched = findHotelBySlug(getPartnerParam());
+      openPartnerLoginModal(matched);
     }
 
     const ACTIVE_ORDER_KEY = "highwaybite_active_order_id";
@@ -1674,17 +1775,19 @@
 
     async function init() {
       const [restRes, menuRes, evRes, revRes] = await Promise.all([
-        db.from("restaurants").select("*").eq("is_open", true),
+        db.from("restaurants").select("*"),
         db.from("menu_items").select("*"),
         db.from("ev_chargers").select("*"),
         db.from("reviews").select("restaurant_id, rating_overall, rating_food, rating_washroom, rating_ambience")
       ]);
       allRestaurants = restRes.data || [];
+      travelerRestaurants = allRestaurants.filter(r => r.is_open !== false);
       partnerAllMenus = menuRes.data || [];
       allMenus = partnerAllMenus.filter(m => m.is_available !== false);
       allChargers = evRes.data || [];
       allReviews = revRes.data || [];
       checkPartnerAccess();
+      renderPartnerHotelOpenBar();
       renderRestaurants();
       renderOrderHistory();
       loadTrackedOrder();
@@ -1716,7 +1819,7 @@
       const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const container = document.getElementById("restaurantList");
 
-      const filtered = allRestaurants.filter(r => {
+      const filtered = travelerRestaurants.filter(r => {
         const sideMatch = currentSide === "ALL" || r.highway_side === currentSide;
         const evMatch = !evOnly || r.has_ev_charging;
         const vegMatch = !vegOnly || Boolean(r.is_pure_veg);
@@ -1741,7 +1844,7 @@
       });
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No pitstops match this filter yet.</div>`;
+        container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No open pitstops match this filter right now.</div>`;
         return;
       }
 
@@ -2008,6 +2111,7 @@
       document.getElementById("tabPartner").className = !isTraveler ? "px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold" : "px-2.5 py-1 rounded-lg text-slate-200";
       updateFloatingCartBar();
       if (!isTraveler) {
+        renderPartnerHotelOpenBar();
         loadOrders();
         renderPartnerMenu();
         renderPartnerEv();
@@ -2254,6 +2358,8 @@
       const name = document.getElementById("newRestName").value.trim();
       const highway_side = document.getElementById("newRestSide").value;
       const location_stretch = document.getElementById("newRestStretch").value.trim();
+      const customSlug = (document.getElementById("newRestSlug")?.value || "").trim();
+      const partner_pin = (document.getElementById("newRestPin")?.value || "").trim() || "1234";
       const amenitiesRaw = document.getElementById("newRestAmenities").value.trim();
       const is_pure_veg = document.getElementById("newRestPureVeg").checked;
       const lat = parseFloat(document.getElementById("newRestLat").value);
@@ -2282,6 +2388,7 @@
         return;
       }
 
+      const partner_slug = makeSlug(customSlug || name, customSlug ? "" : location_stretch);
       const amenities = amenitiesRaw
         ? amenitiesRaw.split(",").map((s) => s.trim())
         : ["Clean Washrooms", "Family Dining", "Parking"];
@@ -2292,6 +2399,8 @@
           name,
           highway_side,
           location_stretch,
+          partner_slug,
+          partner_pin,
           amenities,
           is_pure_veg,
           has_ev_charging: false,
@@ -2320,11 +2429,14 @@
 
       document.getElementById("newRestName").value = "";
       document.getElementById("newRestStretch").value = "";
+      if (document.getElementById("newRestSlug")) document.getElementById("newRestSlug").value = "";
+      if (document.getElementById("newRestPin")) document.getElementById("newRestPin").value = "";
       document.getElementById("newRestPureVeg").checked = false;
       document.getElementById("newItemName").value = "";
       document.getElementById("newItemPrice").value = "";
       document.getElementById("extraMenuItems").innerHTML = "";
-      document.getElementById("onboardStatusMsg").innerText = "✅ " + name + " is live with " + dishes.length + " dish(es)!";
+      document.getElementById("onboardStatusMsg").innerText =
+        `✅ ${name} live! Link: ?partner=${partner_slug} | PIN: ${partner_pin}`;
 
       await init();
     }
