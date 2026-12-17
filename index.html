@@ -46,14 +46,10 @@
               <h1 class="text-base font-extrabold tracking-tight truncate bg-gradient-to-r from-white via-slate-100 to-amber-200 bg-clip-text text-transparent">HighwayBite</h1>
               <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 text-[9px] font-black tracking-wider shrink-0">LIVE</span>
             </div>
-            <p class="text-[11px] text-slate-400 truncate">Hyderabad (Shamshabad) → Kurnool • 215 km • NH-44</p>
+            <p class="text-[11px] text-slate-400 truncate">Highway Food Pre-Orders &amp; EV Pitstops</p>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <div class="hidden sm:flex flex-col items-end bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1 leading-tight">
-            <span class="text-[9px] text-slate-400 font-bold tracking-wider">CRUISE</span>
-            <span class="text-xs font-extrabold text-amber-400">75 km/h</span>
-          </div>
           <div id="modeSwitch" class="hidden flex bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold border border-slate-700">
             <button id="tabTraveler" onclick="switchMode('traveler')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">Traveler</button>
             <button id="tabPartner" onclick="switchMode('partner')" class="px-2.5 py-1 rounded-lg text-slate-200">Partner</button>
@@ -208,21 +204,6 @@
         <button type="button" onclick="clearOrderHistory()" class="text-[11px] text-slate-400 underline">Clear</button>
       </div>
       <div id="orderHistoryList" class="space-y-2"></div>
-    </div>
-
-    <!-- PROTOTYPE HIGHWAY TIMELINE HEADER -->
-    <div class="space-y-2">
-      <div class="bg-slate-950 text-white px-4 py-2.5 rounded-2xl flex justify-between items-center text-xs font-extrabold shadow-sm">
-        <span class="inline-flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
-          <span id="roadStartLabel">START: Hyderabad (Shamshabad)</span>
-        </span>
-        <span id="roadStartKm" class="text-amber-400">0 KM</span>
-      </div>
-      <div class="grid grid-cols-2 gap-2 text-[10px] font-extrabold text-center">
-        <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 py-1.5 rounded-xl">⬅️ LEFT LANE (Direct Entry)</div>
-        <div class="bg-amber-50 text-amber-800 border border-amber-200 py-1.5 rounded-xl">RIGHT LANE (U-Turn) ➡️</div>
-      </div>
     </div>
 
     <!-- ROAD SPINE + YOUR CAR MARKER + LIVE PITSTOP CARDS -->
