@@ -12,14 +12,24 @@
 <body class="bg-slate-50 text-slate-900 font-sans pb-24">
 
   <header class="bg-orange-600 text-white p-4 shadow-md sticky top-0 z-20">
-    <div class="max-w-xl mx-auto flex justify-between items-center">
+    <div class="max-w-xl mx-auto flex justify-between items-center gap-2">
       <div>
         <h1 class="text-xl font-extrabold tracking-tight">HighwayBite</h1>
         <p class="text-xs text-orange-100">NH-44 Fresh Food Pre-Order & EV Pitstops</p>
       </div>
-      <div id="modeSwitch" class="hidden flex bg-orange-700 p-1 rounded-xl text-xs font-semibold">
-        <button id="tabTraveler" onclick="switchMode('traveler')" class="px-3 py-1.5 rounded bg-white text-orange-700">Traveler</button>
-        <button id="tabPartner" onclick="switchMode('partner')" class="px-3 py-1.5 rounded text-orange-100">Partner</button>
+      <div class="flex items-center gap-2">
+        <a
+          href="https://wa.me/917013196831?text=Hi%20HighwayBite%2C%20I%20would%20like%20to%20list%20my%20highway%20restaurant%20as%20a%20partner."
+          target="_blank"
+          rel="noopener"
+          class="text-[11px] font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg shrink-0"
+        >
+          Partner with us
+        </a>
+        <div id="modeSwitch" class="hidden flex bg-orange-700 p-1 rounded-xl text-xs font-semibold">
+          <button id="tabTraveler" onclick="switchMode('traveler')" class="px-3 py-1.5 rounded bg-white text-orange-700">Traveler</button>
+          <button id="tabPartner" onclick="switchMode('partner')" class="px-3 py-1.5 rounded text-orange-100">Partner</button>
+        </div>
       </div>
     </div>
   </header>
@@ -36,6 +46,26 @@
 
   <!-- TRAVELER VIEW -->
   <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
+
+    <!-- 3 BIG HERO ACTION CARDS -->
+    <div class="grid grid-cols-3 gap-2.5">
+      <button type="button" onclick="quickHeroAction('DINE_IN')" class="bg-white border border-orange-200 hover:border-orange-500 rounded-2xl p-3 text-left shadow-sm transition space-y-1.5">
+        <span class="inline-flex w-9 h-9 rounded-xl bg-orange-100 text-lg items-center justify-center">🍽️</span>
+        <p class="font-extrabold text-xs text-slate-900 leading-tight">Pre-Order Food</p>
+        <p class="text-[10px] text-orange-700 font-semibold">Table Ready</p>
+      </button>
+      <button type="button" onclick="quickHeroAction('CAR_PICKUP')" class="bg-white border border-blue-200 hover:border-blue-500 rounded-2xl p-3 text-left shadow-sm transition space-y-1.5">
+        <span class="inline-flex w-9 h-9 rounded-xl bg-blue-100 text-lg items-center justify-center">🚗</span>
+        <p class="font-extrabold text-xs text-slate-900 leading-tight">Car-Side Pickup</p>
+        <p class="text-[10px] text-blue-700 font-semibold">Zero-Stop</p>
+      </button>
+      <button type="button" onclick="quickHeroAction('EV')" class="bg-white border border-emerald-200 hover:border-emerald-500 rounded-2xl p-3 text-left shadow-sm transition space-y-1.5">
+        <span class="inline-flex w-9 h-9 rounded-xl bg-emerald-100 text-lg items-center justify-center">⚡</span>
+        <p class="font-extrabold text-xs text-slate-900 leading-tight">EV Pitstops</p>
+        <p class="text-[10px] text-emerald-700 font-semibold">Reserve Bay</p>
+      </button>
+    </div>
+
     <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <span class="text-xs font-bold uppercase text-slate-500">Your Highway Side</span>
@@ -64,8 +94,8 @@
         </button>
       </div>
 
-      <!-- SEARCH BAR & QUICK CATEGORIES -->
-      <div class="space-y-2 pt-1">
+      <!-- SEARCH BAR & VISUAL FOOD CATEGORY CIRCLES -->
+      <div class="space-y-2.5 pt-1">
         <input
           id="searchInput"
           type="text"
@@ -73,12 +103,27 @@
           placeholder="🔍 Search restaurant, location, or dish (e.g., Dosa, Biryani)..."
           class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:border-orange-500"
         />
-        <div class="flex gap-1.5 overflow-x-auto pb-1 text-xs font-semibold">
-          <button type="button" onclick="setCategoryFilter('ALL')" id="catALL" class="px-3 py-1 rounded-full bg-orange-600 text-white shrink-0">All</button>
-          <button type="button" onclick="setCategoryFilter('tiffin')" id="cat_tiffin" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Tiffins / Dosa</button>
-          <button type="button" onclick="setCategoryFilter('biryani')" id="cat_biryani" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Biryani</button>
-          <button type="button" onclick="setCategoryFilter('meal')" id="cat_meal" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Meals</button>
-          <button type="button" onclick="setCategoryFilter('tea')" id="cat_tea" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0">Tea / Coffee</button>
+        <div class="flex justify-between gap-2 overflow-x-auto pb-1 text-[11px] font-bold text-center">
+          <button type="button" onclick="setCategoryFilter('ALL')" id="catALL" class="flex flex-col items-center gap-1 shrink-0 text-orange-700">
+            <span class="w-12 h-12 rounded-full bg-orange-600 text-white flex items-center justify-center text-xl shadow-sm">🍽️</span>
+            <span>All</span>
+          </button>
+          <button type="button" onclick="setCategoryFilter('tiffin')" id="cat_tiffin" class="flex flex-col items-center gap-1 shrink-0 text-slate-700">
+            <span class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xl">🥞</span>
+            <span>Tiffins</span>
+          </button>
+          <button type="button" onclick="setCategoryFilter('biryani')" id="cat_biryani" class="flex flex-col items-center gap-1 shrink-0 text-slate-700">
+            <span class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xl">🍲</span>
+            <span>Biryani</span>
+          </button>
+          <button type="button" onclick="setCategoryFilter('meal')" id="cat_meal" class="flex flex-col items-center gap-1 shrink-0 text-slate-700">
+            <span class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xl">🍛</span>
+            <span>Meals</span>
+          </button>
+          <button type="button" onclick="setCategoryFilter('tea')" id="cat_tea" class="flex flex-col items-center gap-1 shrink-0 text-slate-700">
+            <span class="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xl">☕</span>
+            <span>Tea/Coffee</span>
+          </button>
         </div>
       </div>
     </div>
@@ -155,6 +200,36 @@
       </button>
       <p id="orderStatusMsg" class="text-xs text-center font-semibold text-emerald-700"></p>
     </div>
+
+    <!-- ACTIVE HIGHWAY STRETCHES PILL GRID -->
+    <section class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2.5">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-sm text-slate-900">Active NH-44 Highway Stretches</h3>
+        <button type="button" onclick="filterByStretch('')" class="text-[11px] font-bold text-orange-600 underline">Show All</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+        <button type="button" onclick="filterByStretch('Shamshabad')" class="py-2 px-3 rounded-xl border border-slate-200 hover:border-orange-500 hover:text-orange-700 text-left">📍 Shamshabad</button>
+        <button type="button" onclick="filterByStretch('Shadnagar')" class="py-2 px-3 rounded-xl border border-slate-200 hover:border-orange-500 hover:text-orange-700 text-left">📍 Shadnagar</button>
+        <button type="button" onclick="filterByStretch('Jadcherla')" class="py-2 px-3 rounded-xl border border-slate-200 hover:border-orange-500 hover:text-orange-700 text-left">📍 Jadcherla</button>
+        <button type="button" onclick="filterByStretch('Kurnool')" class="py-2 px-3 rounded-xl border border-dashed border-slate-300 text-slate-500 text-left">🔜 Kurnool (Soon)</button>
+      </div>
+    </section>
+
+    <!-- APP QR / INSTALL BANNER -->
+    <section class="bg-slate-900 text-white p-4 rounded-2xl flex items-center justify-between gap-4 shadow-sm">
+      <div class="space-y-1">
+        <p class="text-[11px] font-bold uppercase text-orange-400">HighwayBite App</p>
+        <h3 class="font-extrabold text-sm leading-snug">Scan to open &amp; install HighwayBite</h3>
+        <p class="text-[11px] text-slate-300">Share at pitstop counters for 1-tap highway pre-orders.</p>
+      </div>
+      <div class="bg-white p-1.5 rounded-xl shrink-0">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=https://highwaybite-pwa.vercel.app"
+          alt="Scan to open HighwayBite"
+          class="w-20 h-20 rounded-md"
+        />
+      </div>
+    </section>
   </main>
 
   <!-- PARTNER DASHBOARD VIEW -->
@@ -313,6 +388,30 @@
     let travelerCoords = null; // { lat, lng }
     let gpsWatchId = null;
 
+    function quickHeroAction(type) {
+      const evCheckbox = document.getElementById("evOnlyFilter");
+      if (type === "DINE_IN") {
+        setDiningMode("Dine-In (Table Ready)");
+        if (evCheckbox) evCheckbox.checked = false;
+      } else if (type === "CAR_PICKUP") {
+        setDiningMode("Car-Side Pickup");
+        if (evCheckbox) evCheckbox.checked = false;
+      } else if (type === "EV") {
+        if (evCheckbox) evCheckbox.checked = true;
+      }
+      renderRestaurants();
+      const list = document.getElementById("restaurantList");
+      if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function filterByStretch(stretch) {
+      const input = document.getElementById("searchInput");
+      if (input) input.value = stretch;
+      renderRestaurants();
+      const list = document.getElementById("restaurantList");
+      if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function setDiningMode(mode) {
       selectedDiningMode = mode;
       const dineBtn = document.getElementById("modeDineIn");
@@ -341,9 +440,14 @@
       Object.entries(buttons).forEach(([key, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        btn.className = key === cat
-          ? "px-3 py-1 rounded-full bg-orange-600 text-white shrink-0"
-          : "px-3 py-1 rounded-full bg-slate-100 text-slate-700 shrink-0";
+        const circle = btn.querySelector("span:first-child");
+        if (key === cat) {
+          btn.className = "flex flex-col items-center gap-1 shrink-0 text-orange-700";
+          if (circle) circle.className = "w-12 h-12 rounded-full bg-orange-600 text-white flex items-center justify-center text-xl shadow-sm";
+        } else {
+          btn.className = "flex flex-col items-center gap-1 shrink-0 text-slate-700";
+          if (circle) circle.className = "w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xl";
+        }
       });
       renderRestaurants();
     }
@@ -358,7 +462,7 @@
         Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
         Math.sin(dLon / 2) * Math.sin(dLon / 2);
       const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c * 1.2; // ~1.2x road factor on highway
+      return R * c * 1.2;
     }
 
     function getRestaurantDistanceInfo(rest) {
@@ -367,7 +471,7 @@
       const lng = Number(rest.longitude);
       if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
       const km = haversineKm(travelerCoords.lat, travelerCoords.lng, lat, lng);
-      const driveMins = Math.max(3, Math.round((km / 65) * 60)); // ~65 km/h highway avg
+      const driveMins = Math.max(3, Math.round((km / 65) * 60));
       return { km: km.toFixed(1), driveMins };
     }
 
