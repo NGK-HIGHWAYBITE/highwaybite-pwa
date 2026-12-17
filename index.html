@@ -458,6 +458,7 @@
     let allMenus = [];
     let partnerAllMenus = [];
     let allChargers = [];
+    let allReviews = [];
     let cachedOrders = [];
     let currentTrackedOrder = null;
     let reviewingOrder = null;
@@ -471,6 +472,19 @@
     let gpsWatchId = null;
 
     const ORDER_HISTORY_KEY = "highwaybite_order_history";
+
+    function getRestaurantRatingSummary(restId) {
+      const list = allReviews.filter(rev => String(rev.restaurant_id) === String(restId));
+      if (!list.length) return null;
+      const avg = (key) => (list.reduce((s, r) => s + (Number(r[key]) || 0), 0) / list.length).toFixed(1);
+      return {
+        count: list.length,
+        overall: avg("rating_overall"),
+        food: avg("rating_food"),
+        washroom: avg("rating_washroom"),
+        ambience: avg("rating_ambience")
+      };
+    }
 
     function openReviewModal(orderId) {
       const order = currentTrackedOrder && String(currentTrackedOrder.id) === String(orderId)
@@ -508,6 +522,7 @@
         localStorage.setItem("hb_reviewed_" + reviewingOrder.id, "1");
         document.getElementById("reviewComment").value = "";
         closeReviewModal();
+        await init();
         renderTravelerOrder(currentTrackedOrder);
         alert("Thanks for your review!");
       }
@@ -975,15 +990,17 @@
       .subscribe();
 
     async function init() {
-      const [restRes, menuRes, evRes] = await Promise.all([
+      const [restRes, menuRes, evRes, revRes] = await Promise.all([
         db.from("restaurants").select("*").eq("is_open", true),
         db.from("menu_items").select("*"),
-        db.from("ev_chargers").select("*")
+        db.from("ev_chargers").select("*"),
+        db.from("reviews").select("restaurant_id, rating_overall, rating_food, rating_washroom, rating_ambience")
       ]);
       allRestaurants = restRes.data || [];
       partnerAllMenus = menuRes.data || [];
       allMenus = partnerAllMenus.filter(m => m.is_available !== false);
       allChargers = evRes.data || [];
+      allReviews = revRes.data || [];
       renderRestaurants();
       renderOrderHistory();
       loadTrackedOrder();
@@ -1044,6 +1061,7 @@
         const menus = allMenus.filter(m => m.restaurant_id === r.id);
         const ev = allChargers.find(c => c.restaurant_id === r.id);
         const distInfo = getRestaurantDistanceInfo(r);
+        const rating = getRestaurantRatingSummary(r.id);
         const amenities = Array.isArray(r.amenities) ? r.amenities : [];
         return `
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
@@ -1055,8 +1073,14 @@
                   </span>
                   ${distInfo ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">📍 ${distInfo.km} km (~${distInfo.driveMins}m drive)</span>` : ""}
                   ${r.is_pure_veg ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800">🟢 Pure Veg</span>` : ""}
+                  ${rating ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">★ ${rating.overall} (${rating.count})</span>` : ""}
                 </div>
                 <h2 class="font-bold text-base text-slate-900">${r.name}</h2>
+                ${rating ? `
+                  <p class="text-[11px] text-slate-600 font-medium">
+                    🍛 Food <b>${rating.food}</b> • 🚻 Washrooms <b>${rating.washroom}</b> • ✨ Ambience <b>${rating.ambience}</b>
+                  </p>
+                ` : ""}
                 ${amenities.length ? `
                   <div class="flex flex-wrap gap-1 pt-0.5">
                     ${amenities.map(a => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">${formatAmenityBadge(a)}</span>`).join("")}
