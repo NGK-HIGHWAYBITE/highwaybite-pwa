@@ -55,6 +55,14 @@
         <button onclick="setSideFilter('LHS')" id="sideLHS" class="py-2 rounded-lg bg-slate-100 text-slate-700">LHS (Left)</button>
         <button onclick="setSideFilter('RHS')" id="sideRHS" class="py-2 rounded-lg bg-slate-100 text-slate-700">RHS (Right)</button>
       </div>
+
+      <!-- TRAVELER GPS BAR -->
+      <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+        <span id="travelerGpsStatus" class="text-slate-600 font-medium">📍 GPS: Checking your highway position...</span>
+        <button type="button" onclick="captureTravelerLocation(true)" class="bg-slate-900 text-white px-2.5 py-1 rounded-lg font-semibold shrink-0">
+          Update GPS
+        </button>
+      </div>
     </div>
 
     <!-- TRAVELER LIVE ORDER STATUS -->
@@ -142,7 +150,7 @@
       <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center gap-2">
         <div>
           <h2 class="font-bold text-base">Kitchen Live Orders</h2>
-          <p class="text-xs text-slate-500">Auto-updates with sound alert</p>
+          <p class="text-xs text-slate-500">Auto-updates with GPS ETA & sound alert</p>
         </div>
         <div class="flex gap-1.5 items-center">
           <button type="button" onclick="playAlertTone()" class="text-xs bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-lg font-bold" title="Enable & test kitchen alert sound">🔔 Test</button>
@@ -269,6 +277,82 @@
     let cart = [];
     let selectedRestaurantId = null;
     let deferredPrompt = null;
+    let travelerCoords = null; // { lat, lng }
+    let gpsWatchId = null;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c * 1.2; // ~1.2x road factor on highway
+    }
+
+    function getRestaurantDistanceInfo(rest) {
+      if (!travelerCoords || rest.latitude == null || rest.longitude == null) return null;
+      const lat = Number(rest.latitude);
+      const lng = Number(rest.longitude);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+      const km = haversineKm(travelerCoords.lat, travelerCoords.lng, lat, lng);
+      const driveMins = Math.max(3, Math.round((km / 65) * 60)); // ~65 km/h highway avg
+      return { km: km.toFixed(1), driveMins };
+    }
+
+    function captureTravelerLocation(forceHighAccuracy = false) {
+      const statusEl = document.getElementById("travelerGpsStatus");
+      if (!navigator.geolocation) {
+        if (statusEl) statusEl.innerText = "📍 GPS not supported on this device";
+        return;
+      }
+      if (statusEl) statusEl.innerText = "📍 GPS: Updating location...";
+
+      const onSuccess = (pos) => {
+        travelerCoords = {
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6))
+        };
+        if (statusEl) {
+          statusEl.innerText = `📍 GPS Active (${travelerCoords.lat}, ${travelerCoords.lng})`;
+        }
+        renderRestaurants();
+        if (currentTrackedOrder) renderTravelerOrder(currentTrackedOrder);
+      };
+
+      const onError = () => {
+        if (statusEl) {
+          statusEl.innerText = "📍 GPS off/denied — tap Update GPS to see live distance";
+        }
+      };
+
+      navigator.geolocation.getCurrentPosition(onSuccess, onError, {
+        enableHighAccuracy: forceHighAccuracy,
+        timeout: 10000,
+        maximumAge: 15000
+      });
+
+      if (!gpsWatchId && navigator.geolocation.watchPosition) {
+        gpsWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            travelerCoords = {
+              lat: Number(pos.coords.latitude.toFixed(6)),
+              lng: Number(pos.coords.longitude.toFixed(6))
+            };
+            if (statusEl) {
+              statusEl.innerText = `📍 Live GPS (${travelerCoords.lat}, ${travelerCoords.lng})`;
+            }
+            renderRestaurants();
+            if (currentTrackedOrder) renderTravelerOrder(currentTrackedOrder);
+          },
+          () => {},
+          { enableHighAccuracy: false, maximumAge: 15000, timeout: 15000 }
+        );
+      }
+    }
 
     function playAlertTone() {
       try {
@@ -373,7 +457,7 @@
           <p class="font-bold text-slate-900">${rest ? rest.name : "HighwayBite Partner Pitstop"}</p>
           ${rest ? `<p class="text-slate-500">${rest.highway_side} • ${rest.location_stretch}</p>` : ""}
           <p class="text-slate-600 pt-1"><b>Traveler:</b> ${order.customer_name} (${order.customer_phone})</p>
-          <p class="text-slate-600"><b>Arrival ETA:</b> ${order.eta_minutes} mins ${order.ev_bay_reserved ? "• ⚡ EV Bay Reserved" : ""}</p>
+          <p class="text-slate-600"><b>Arrival ETA:</b> ${order.eta_minutes} mins ${order.distance_km ? `(~${order.distance_km} km away)` : ""} ${order.ev_bay_reserved ? "• ⚡ EV Bay Reserved" : ""}</p>
           ${order.food_instructions ? `<p class="text-amber-900 bg-amber-50 border-l-2 border-amber-500 px-2 py-1 rounded mt-1"><b>🍳 Food Note:</b> ${order.food_instructions}</p>` : ""}
         </div>
 
@@ -422,10 +506,17 @@
       const eta = order.eta_minutes ?? order.eta_mins ?? "-";
       const total = order.food_total ?? order.total_amount ?? 0;
 
+      const rest = allRestaurants.find(r => String(r.id) === String(order.restaurant_id));
+      let liveDistText = order.distance_km ? ` • ~${order.distance_km} km` : "";
+      if (travelerCoords && rest && rest.latitude != null && rest.longitude != null) {
+        const km = haversineKm(travelerCoords.lat, travelerCoords.lng, Number(rest.latitude), Number(rest.longitude)).toFixed(1);
+        liveDistText = ` • 📍 ${km} km away`;
+      }
+
       details.innerHTML = `
         <div class="flex justify-between items-center gap-2">
           <div>
-            <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins</div>
+            <div class="font-bold text-slate-900">Order #${String(order.id).slice(0, 8).toUpperCase()} • ETA ${eta} mins${liveDistText}</div>
             <div class="text-xs text-slate-500">Food: ₹${total} • Advance Paid: ₹${order.advance_paid || 0}${order.ev_bay_reserved ? " • ⚡ EV Bay Reserved" : ""}</div>
             <button type="button" onclick="openReceiptById('${order.id}')" class="mt-1.5 inline-block text-xs font-bold text-orange-700 underline">
               🧾 View Order Receipt
@@ -527,6 +618,7 @@
       container.innerHTML = filtered.map(r => {
         const menus = allMenus.filter(m => m.restaurant_id === r.id);
         const ev = allChargers.find(c => c.restaurant_id === r.id);
+        const distInfo = getRestaurantDistanceInfo(r);
         return `
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
             <div class="flex justify-between items-start gap-2">
@@ -535,6 +627,7 @@
                   <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800">
                     ${r.highway_side} • ${r.location_stretch}
                   </span>
+                  ${distInfo ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">📍 ${distInfo.km} km (~${distInfo.driveMins}m drive)</span>` : ""}
                   ${r.is_pure_veg ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded bg-green-100 text-green-800">🟢 Pure Veg</span>` : ""}
                 </div>
                 <h2 class="font-bold text-base text-slate-900">${r.name}</h2>
@@ -664,7 +757,13 @@
       const advance_paid = Math.round(food_total * 0.5);
       const balance_due_at_restaurant = food_total - advance_paid;
 
-      const { data, error } = await db.from("orders").insert([{
+      const rest = allRestaurants.find(r => String(r.id) === String(selectedRestaurantId));
+      let distance_km = null;
+      if (travelerCoords && rest && rest.latitude != null && rest.longitude != null) {
+        distance_km = Number(haversineKm(travelerCoords.lat, travelerCoords.lng, Number(rest.latitude), Number(rest.longitude)).toFixed(2));
+      }
+
+      const basePayload = {
         restaurant_id: selectedRestaurantId,
         customer_name,
         customer_phone,
@@ -678,7 +777,16 @@
         ev_bay_reserved,
         payment_mode: "50% Online Advance + 50% At Hotel",
         order_status: "PENDING"
-      }]).select().single();
+      };
+
+      const gpsPayload = travelerCoords
+        ? { ...basePayload, customer_lat: travelerCoords.lat, customer_lng: travelerCoords.lng, ...(distance_km != null ? { distance_km } : {}) }
+        : basePayload;
+
+      let { data, error } = await db.from("orders").insert([gpsPayload]).select().single();
+      if (error && travelerCoords) {
+        ({ data, error } = await db.from("orders").insert([basePayload]).select().single());
+      }
 
       if (error) {
         alert("Order error: " + error.message);
@@ -773,18 +881,24 @@
       list.innerHTML = filtered.map(o => {
         const rest = allRestaurants.find(r => r.id === o.restaurant_id);
         const status = o.order_status || "PENDING";
+        const hasGps = o.customer_lat != null && o.customer_lng != null;
+        const mapUrl = hasGps ? `https://www.google.com/maps?q=${o.customer_lat},${o.customer_lng}` : null;
         return `
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2 text-sm">
-            <div class="flex justify-between items-start">
+            <div class="flex justify-between items-start gap-2">
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded ${getStatusBadge(status)}">${status}</span>
                   <button type="button" onclick="openReceiptById('${o.id}')" class="text-[11px] font-bold text-slate-600 underline">🧾 Receipt</button>
+                  ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline">📍 GPS Map</a>` : ""}
                 </div>
                 <p class="font-bold text-slate-900 mt-1">${o.customer_name} • <a href="tel:${o.customer_phone}" class="underline">${o.customer_phone}</a></p>
                 ${rest ? `<p class="text-[11px] text-slate-400">${rest.name} (${rest.highway_side})</p>` : ""}
               </div>
-              <span class="text-xs font-extrabold bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1 rounded-lg">ETA: ${o.eta_minutes} mins</span>
+              <div class="text-right shrink-0">
+                <span class="inline-block text-xs font-extrabold bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1 rounded-lg">ETA: ${o.eta_minutes} mins</span>
+                ${o.distance_km != null ? `<span class="block text-[11px] font-bold text-blue-700 mt-1">📍 ${o.distance_km} km away</span>` : ""}
+              </div>
             </div>
 
             <p class="text-xs font-medium text-slate-700 bg-slate-50 p-2 rounded-lg">
@@ -966,7 +1080,10 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(capturePitstopLocation, 800);
+      setTimeout(() => {
+        capturePitstopLocation();
+        captureTravelerLocation(false);
+      }, 800);
     });
 
     if ("serviceWorker" in navigator) {
