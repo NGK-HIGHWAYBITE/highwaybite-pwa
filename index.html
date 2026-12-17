@@ -162,7 +162,7 @@
       <div id="travelerOrderDetails" class="text-sm text-slate-700"></div>
     </div>
 
-    <!-- 1-TAP REORDER / RECENT ORDERS -->
+    <!-- 1-TAP REORDER / RECENT ORDERS (HIDDEN ON HOME; AVAILABLE IN MENU DRAWER) -->
     <div id="orderHistoryBox" class="hidden bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2.5">
       <div class="flex justify-between items-center">
         <span class="text-xs font-bold uppercase text-slate-600">🔁 Your Recent Orders (1-Tap Reorder)</span>
@@ -879,25 +879,7 @@
 
     function renderOrderHistory() {
       const box = document.getElementById("orderHistoryBox");
-      const listEl = document.getElementById("orderHistoryList");
-      if (!box || !listEl) return;
-      const history = getOrderHistory();
-      if (!history.length) {
-        box.classList.add("hidden");
-        return;
-      }
-      box.classList.remove("hidden");
-      listEl.innerHTML = history.map((h, idx) => `
-        <div class="flex justify-between items-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs gap-2">
-          <div class="min-w-0">
-            <p class="font-bold text-slate-900 truncate">${h.restaurant_name || "Highway Pitstop"}</p>
-            <p class="text-slate-500 truncate">${(h.items || []).map(i => `${i.name} ×${i.qty}`).join(", ")}</p>
-          </div>
-          <button type="button" onclick="reorderFromHistory(${idx})" class="bg-orange-600 text-white font-bold px-2.5 py-1.5 rounded-lg shrink-0">
-            Reorder
-          </button>
-        </div>
-      `).join("");
+      if (box) box.classList.add("hidden");
     }
 
     function reorderFromHistory(idx) {
