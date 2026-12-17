@@ -81,6 +81,56 @@
   <!-- TRAVELER VIEW -->
   <main id="travelerView" class="max-w-xl mx-auto p-4 space-y-4">
 
+    <!-- INTERACTIVE ROAD MAP VIEW -->
+    <section id="roadMapViewSection" class="hidden bg-slate-950 text-white p-4 rounded-2xl shadow-lg border border-slate-800 space-y-4">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-sm text-amber-400">Live Highway Road Map</h3>
+          <p class="text-[11px] text-slate-400">NH-44 • Shamshabad → Kurnool (215 km)</p>
+        </div>
+        <button type="button" id="roadSimBtn" onclick="toggleRoadSimulation()" class="bg-amber-500 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl">
+          ▶ Drive Demo
+        </button>
+      </div>
+
+      <!-- Distance Stats -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
+          <p class="text-[9px] text-slate-400 font-bold uppercase">Covered</p>
+          <p id="rmCoveredKm" class="text-sm font-extrabold text-white">0 km</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
+          <p class="text-[9px] text-slate-400 font-bold uppercase">To Kurnool</p>
+          <p id="rmRemainingKm" class="text-sm font-extrabold text-amber-400">215 km</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-2">
+          <p class="text-[9px] text-slate-400 font-bold uppercase">Est. Time</p>
+          <p id="rmEtaText" class="text-sm font-extrabold text-emerald-400">~3h 18m</p>
+        </div>
+      </div>
+
+      <!-- Visual Road with Moving Car -->
+      <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
+        <div class="flex justify-between text-[10px] font-bold text-slate-300">
+          <span>🟢 Shamshabad</span>
+          <span class="text-amber-400">NH-44</span>
+          <span>🏁 Kurnool</span>
+        </div>
+        <div class="relative h-5 bg-slate-800 rounded-full flex items-center px-1 overflow-visible">
+          <div id="rmProgressFill" class="absolute left-0 top-0 h-5 bg-emerald-600/40 rounded-full transition-all duration-300" style="width: 4%;"></div>
+          <div class="absolute inset-x-3 h-0.5 border-t-2 border-dashed border-amber-400/50"></div>
+          <div id="rmMovingCar" class="absolute -top-2 -translate-x-1/2 text-2xl transition-all duration-300 drop-shadow" style="left: 4%;">
+            🚗
+          </div>
+        </div>
+        <input id="rmSlider" type="range" min="0" max="215" value="0" oninput="setRoadMapKm(this.value)" class="w-full accent-amber-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+      </div>
+
+      <div id="rmNextPitstopBox" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-300">
+        Move the slider or tap <b>▶ Drive Demo</b> to see distance to destination.
+      </div>
+    </section>
+
     <!-- CORRIDOR POSITION SLIDER (DARK PROTOTYPE CARD) -->
     <div id="corridorMapSection" class="bg-slate-950 text-white p-3.5 rounded-2xl shadow-md space-y-2.5 border border-slate-800">
       <div class="flex justify-between items-center text-[11px]">
@@ -723,6 +773,7 @@
     let gpsWatchId = null;
     let activePartnerRestaurant = null;
     let isAdminPartner = false;
+    let roadSimTimer = null;
     const PARTNER_SESSION_KEY = "highwaybite_partner_session";
 
     const ORDER_HISTORY_KEY = "highwaybite_order_history";
@@ -847,13 +898,66 @@
 
     window.addEventListener("scroll", updateFloatingCartBar, { passive: true });
 
+    function setRoadMapKm(kmVal) {
+      const km = Math.max(0, Math.min(215, Number(kmVal) || 0));
+      const rem = 215 - km;
+      const mins = Math.round((rem / 65) * 60);
+      const hrs = Math.floor(mins / 60);
+      const m = mins % 60;
+      const pct = Math.max(4, Math.min(96, (km / 215) * 100));
+
+      const coveredEl = document.getElementById("rmCoveredKm");
+      const remEl = document.getElementById("rmRemainingKm");
+      const etaEl = document.getElementById("rmEtaText");
+      const fillEl = document.getElementById("rmProgressFill");
+      const carEl = document.getElementById("rmMovingCar");
+      const sliderEl = document.getElementById("rmSlider");
+
+      if (coveredEl) coveredEl.innerText = km + " km";
+      if (remEl) remEl.innerText = rem + " km";
+      if (etaEl) etaEl.innerText = rem === 0 ? "Arrived!" : (hrs > 0 ? `~${hrs}h ${m}m` : `~${m}m`);
+      if (fillEl) fillEl.style.width = pct + "%";
+      if (carEl) carEl.style.left = pct + "%";
+      if (sliderEl && Number(sliderEl.value) !== km) sliderEl.value = km;
+      updateCorridorPosition(km);
+
+      const box = document.getElementById("rmNextPitstopBox");
+      if (box) {
+        if (km < 35) box.innerHTML = `Next Hub: <b class="text-amber-400">Shadnagar</b> • ${35 - km} km ahead`;
+        else if (km < 68) box.innerHTML = `Next Hub: <b class="text-amber-400">Jadcherla</b> • ${68 - km} km ahead`;
+        else if (km < 125) box.innerHTML = `Next Hub: <b class="text-amber-400">Kothakota</b> • ${125 - km} km ahead`;
+        else if (km < 215) box.innerHTML = `Destination: <b class="text-emerald-400">Kurnool</b> • ${215 - km} km ahead`;
+        else box.innerHTML = `🏁 <b class="text-emerald-400">Reached Kurnool!</b>`;
+      }
+    }
+
+    function toggleRoadSimulation() {
+      const btn = document.getElementById("roadSimBtn");
+      if (roadSimTimer) {
+        clearInterval(roadSimTimer);
+        roadSimTimer = null;
+        if (btn) btn.innerText = "▶ Drive Demo";
+        return;
+      }
+      if (btn) btn.innerText = "⏸ Pause";
+      let currentKm = Number(document.getElementById("rmSlider")?.value || 0);
+      if (currentKm >= 215) currentKm = 0;
+      roadSimTimer = setInterval(() => {
+        currentKm += 2;
+        if (currentKm >= 215) {
+          setRoadMapKm(215);
+          clearInterval(roadSimTimer);
+          roadSimTimer = null;
+          if (btn) btn.innerText = "▶ Drive Demo";
+          return;
+        }
+        setRoadMapKm(currentKm);
+      }, 250);
+    }
+
     function setBottomTab(tab) {
       currentBottomTab = tab;
-      const tabs = {
-        roadmap: "navRoadmap",
-        hotels: "navHotels",
-        ev: "navEv"
-      };
+      const tabs = { roadmap: "navRoadmap", hotels: "navHotels", ev: "navEv" };
       Object.entries(tabs).forEach(([key, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
@@ -863,24 +967,29 @@
       });
 
       const evCheckbox = document.getElementById("evOnlyFilter");
+      const roadMapEl = document.getElementById("roadMapViewSection");
       const mapEl = document.getElementById("corridorMapSection");
       const stretchesEl = document.getElementById("stretchesSection");
 
-      if (tab === "ev") {
+      if (tab === "roadmap") {
+        if (roadMapEl) {
+          roadMapEl.classList.remove("hidden");
+          setRoadMapKm(document.getElementById("corridorSlider")?.value || 0);
+          roadMapEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        if (mapEl) mapEl.classList.add("hidden");
+        if (stretchesEl) stretchesEl.classList.remove("hidden");
+      } else if (tab === "ev") {
+        if (roadMapEl) roadMapEl.classList.add("hidden");
+        if (mapEl) mapEl.classList.remove("hidden");
         if (evCheckbox) evCheckbox.checked = true;
         renderRestaurants();
-        if (mapEl) mapEl.classList.remove("hidden");
         document.getElementById("restaurantList")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (tab === "roadmap") {
-        if (evCheckbox) evCheckbox.checked = false;
-        renderRestaurants();
-        if (mapEl) mapEl.classList.remove("hidden");
-        if (stretchesEl) stretchesEl.classList.remove("hidden");
-        mapEl?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
+        if (roadMapEl) roadMapEl.classList.add("hidden");
+        if (mapEl) mapEl.classList.remove("hidden");
         if (evCheckbox) evCheckbox.checked = false;
         renderRestaurants();
-        if (mapEl) mapEl.classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
       updateFloatingCartBar();
