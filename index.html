@@ -1378,10 +1378,12 @@
           return;
         }
 
-        alert(
-          'Tap Chrome’s top-right ⋮ menu → "Install and create shortcut" to add HighwayBite.'
-        );
-      }
+                const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (isIOS) {
+          alert('iPhone lo install cheyadaniki:\n1. Kinda unna Share icon (⬆️) nokkandi\n2. "Add to Home Screen" select cheyandi\n3. "Add" nokkandi');
+          return;
+        }
+        alert('Tap Chrome\'s top-right ⋮ menu → "Install and create shortcut" to add HighwayBite.');
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
