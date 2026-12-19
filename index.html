@@ -24,6 +24,9 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans pb-36">
+<div id="hb-offline-banner" class="hidden fixed top-0 inset-x-0 z-50 bg-red-600 text-white text-xs sm:text-sm font-medium px-3 py-2 text-center shadow-md">
+  Weak/No internet — showing saved menus. Tap <span class="underline font-semibold">Call</span> on a pitstop to order directly.
+</div>
 
   <!-- DARK PROTOTYPE HEADER -->
   <header class="bg-slate-950 text-white shadow-lg sticky top-0 z-20 border-b border-slate-800">
@@ -2537,6 +2540,18 @@
       document.getElementById("policyModal").classList.add("hidden");
     }
   </script>
+<script>
+(function () {
+  const banner = document.getElementById('hb-offline-banner');
+  if (!banner) return;
+  function syncBanner() {
+    banner.classList.toggle('hidden', navigator.onLine);
+  }
+  window.addEventListener('online', syncBanner);
+  window.addEventListener('offline', syncBanner);
+  syncBanner();
+})();
+</script>
 
 </body>
 </html>
