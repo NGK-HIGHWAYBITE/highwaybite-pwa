@@ -1354,15 +1354,30 @@
       document.getElementById("installBanner").classList.remove("hidden");
     });
 
-    async function triggerInstall() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        document.getElementById("installBanner").classList.add("hidden");
+          async function triggerInstall() {
+        const isStandalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone;
+
+        if (isStandalone) {
+          alert("HighwayBite is already installed on your device.");
+          return;
+        }
+
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === "accepted") {
+            document.getElementById("installBanner")?.classList.add("hidden");
+          }
+          deferredPrompt = null;
+          return;
+        }
+
+        alert(
+          'Tap Chrome’s top-right ⋮ menu → "Install and create shortcut" to add HighwayBite.'
+        );
       }
-      deferredPrompt = null;
-    }
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
