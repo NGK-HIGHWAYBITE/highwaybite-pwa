@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="HighwayBite">
-<link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HighwayBite">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -25,6 +25,10 @@
       background-size: 3px 100%;
       background-repeat: no-repeat;
     }
+    #bottomNavBar button {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans pb-36">
@@ -35,32 +39,32 @@
   <!-- DARK PROTOTYPE HEADER -->
   <header class="bg-slate-950 text-white shadow-lg sticky top-0 z-20 border-b border-slate-800">
     <div class="max-w-xl mx-auto px-4 pt-3.5 pb-3 space-y-2.5">
-                <div class="flex justify-between items-center gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <!-- HIGHWAYBITE LOGO -->
-              <div class="relative w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-amber-500/40 shrink-0">
-                <img src="/icon-192.png" alt="HighwayBite" class="w-full h-full object-cover">
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h1 class="text-base font-extrabold tracking-tight truncate bg-gradient-to-r from-white to-amber-200 bg-clip-text text-transparent">HighwayBite</h1>
-                  <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">LIVE</span>
-                </div>
-                <p class="text-[11px] text-slate-400 truncate">Highway Food Pre-Orders &amp; EV Pitstops</p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <div id="modeSwitch" class="hidden flex bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold">
-                <button id="tabTraveler" onclick="switchMode('traveler')" class="px-2.5 py-1 rounded-lg">Traveler</button>
-                <button id="tabPartner" onclick="switchMode('partner')" class="px-2.5 py-1 rounded-lg">Partner</button>
-              </div>
-              <button type="button" onclick="openAccountDrawer()" aria-label="Open Account Menu" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold">
-                <span>&#128100;</span>
-                <span>Menu</span>
-              </button>
-            </div>
+      <div class="flex justify-between items-center gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- HIGHWAYBITE LOGO -->
+          <div class="relative w-10 h-10 rounded-xl overflow-hidden bg-slate-900 border border-amber-500/40 shrink-0">
+            <img src="/icon-192.png" alt="HighwayBite" class="w-full h-full object-cover">
           </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-extrabold tracking-tight truncate bg-gradient-to-r from-white to-amber-200 bg-clip-text text-transparent">HighwayBite</h1>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300">LIVE</span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Highway Food Pre-Orders &amp; EV Pitstops</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="modeSwitch" class="hidden flex bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold">
+            <button id="tabTraveler" onclick="switchMode('traveler')" class="px-2.5 py-1 rounded-lg">Traveler</button>
+            <button id="tabPartner" onclick="switchMode('partner')" class="px-2.5 py-1 rounded-lg">Partner</button>
+          </div>
+          <button type="button" onclick="openAccountDrawer()" aria-label="Open Account Menu" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold">
+            <span>&#128100;</span>
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -517,7 +521,7 @@
   </main>
 
   <!-- FLOATING "VIEW CART" STICKY BAR -->
-  <div id="floatingCartBar" class="hidden fixed bottom-14 inset-x-0 z-20 px-4 pointer-events-none">
+  <div id="floatingCartBar" class="hidden fixed bottom-16 inset-x-0 z-20 px-4 pointer-events-none">
     <div class="max-w-xl mx-auto pointer-events-auto bg-slate-950 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 flex justify-between items-center gap-3">
       <div class="text-xs leading-tight">
         <span id="floatingCartMeta" class="font-extrabold text-amber-400">0 items • ₹0</span>
@@ -530,7 +534,7 @@
   </div>
 
   <!-- BOTTOM NAVIGATION BAR -->
-  <nav id="bottomNavBar" class="fixed bottom-0 inset-x-0 bg-slate-950 border-t border-slate-800 shadow-lg z-30">
+  <nav id="bottomNavBar" class="fixed bottom-0 inset-x-0 bg-slate-950 border-t border-slate-800 shadow-lg z-30 pb-[env(safe-area-inset-bottom)]">
     <div class="max-w-xl mx-auto grid grid-cols-3 text-center text-[11px] font-bold">
       <button type="button" id="navRoadmap" onclick="setBottomTab('roadmap')" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-400">
         <span>🗺️</span>
@@ -882,7 +886,7 @@
       const box = document.getElementById("checkoutBox");
       if (!box) return;
       box.classList.remove("hidden");
-      box.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.scrollIntoView({ behavior: "auto", block: "start" });
       updateFloatingCartBar();
     }
 
@@ -1139,7 +1143,7 @@
       updateCartUI();
       renderRestaurants();
       const box = document.getElementById("checkoutBox");
-      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (box) box.scrollIntoView({ behavior: "auto", block: "start" });
       updateFloatingCartBar();
     }
 
@@ -1166,7 +1170,7 @@
       }
       renderRestaurants();
       const list = document.getElementById("restaurantList");
-      if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (list) list.scrollIntoView({ behavior: "auto", block: "start" });
     }
 
     function filterByStretch(stretch) {
@@ -1174,7 +1178,7 @@
       if (input) input.value = stretch;
       renderRestaurants();
       const list = document.getElementById("restaurantList");
-      if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (list) list.scrollIntoView({ behavior: "auto", block: "start" });
     }
 
     function setDiningMode(mode) {
@@ -1355,43 +1359,54 @@
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById("installBanner").classList.remove("hidden");
+      document.getElementById("installBanner")?.classList.remove("hidden");
     });
 
-          async function triggerInstall() {
-        const isStandalone =
-          window.matchMedia("(display-mode: standalone)").matches ||
-          window.navigator.standalone;
+    async function triggerInstall() {
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone;
 
-        if (isStandalone) {
-          alert("HighwayBite is already installed on your device.");
-          return;
+      if (isStandalone) {
+        alert("HighwayBite is already installed on your device.");
+        return;
+      }
+
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+          document.getElementById("installBanner")?.classList.add("hidden");
         }
+        deferredPrompt = null;
+        return;
+      }
 
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === "accepted") {
-            document.getElementById("installBanner")?.classList.add("hidden");
-          }
-          deferredPrompt = null;
-          return;
-        }
-
-                const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        if (isIOS) {
-          alert('iPhone lo install cheyadaniki:\n1. Kinda unna Share icon (⬆️) nokkandi\n2. "Add to Home Screen" select cheyandi\n3. "Add" nokkandi');
-          return;
-        }
-        alert('Tap Chrome\'s top-right ⋮ menu → "Install and create shortcut" to add HighwayBite.');
-
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches;
-    if (isIos && !isStandalone) {
-      const banner = document.getElementById("installBanner");
-      banner.classList.remove("hidden");
-      banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIOS) {
+        alert('iPhone lo install cheyadaniki:\n1. Kinda unna Share icon (⬆️) nokkandi\n2. "Add to Home Screen" select cheyandi\n3. "Add" nokkandi');
+        return;
+      }
+      alert('Tap Chrome\'s top-right ⋮ menu → "Install and create shortcut" to add HighwayBite.');
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone;
+      if (isIos && !isStandalone) {
+        const banner = document.getElementById("installBanner");
+        if (banner) {
+          banner.classList.remove("hidden");
+          banner.innerHTML = `<div class="max-w-xl mx-auto text-center">📲 On iPhone: Tap <b>Share</b> → <b>Add to Home Screen</b> to install HighwayBite</div>`;
+        }
+      }
+      setTimeout(() => {
+        capturePitstopLocation();
+        captureTravelerLocation(false);
+      }, 800);
+    });
 
     function getPartnerParam() {
       const val = new URLSearchParams(window.location.search).get("partner");
@@ -2479,13 +2494,6 @@
       await init();
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(() => {
-        capturePitstopLocation();
-        captureTravelerLocation(false);
-      }, 800);
-    });
-
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
@@ -2500,7 +2508,7 @@
       <button type="button" onclick="openPolicy('refund')" class="hover:text-orange-600 underline">Refund &amp; Cancellation</button>
       <button type="button" onclick="openPolicy('contact')" class="hover:text-orange-600 underline">Contact Us</button>
     </div>
-      <p>© 2026 HighwayBite • Hyderabad, Telangana</p>
+    <p>© 2026 HighwayBite • Hyderabad, Telangana</p>
   </footer>
 
   <!-- Policy Modal -->
@@ -2553,18 +2561,17 @@
       document.getElementById("policyModal").classList.add("hidden");
     }
   </script>
-<script>
-(function () {
-  const banner = document.getElementById('hb-offline-banner');
-  if (!banner) return;
-  function syncBanner() {
-    banner.classList.toggle('hidden', navigator.onLine);
-  }
-  window.addEventListener('online', syncBanner);
-  window.addEventListener('offline', syncBanner);
-  syncBanner();
-})();
-</script>
-
+  <script>
+    (function () {
+      const banner = document.getElementById('hb-offline-banner');
+      if (!banner) return;
+      function syncBanner() {
+        banner.classList.toggle('hidden', navigator.onLine);
+      }
+      window.addEventListener('online', syncBanner);
+      window.addEventListener('offline', syncBanner);
+      syncBanner();
+    })();
+  </script>
 </body>
 </html>
