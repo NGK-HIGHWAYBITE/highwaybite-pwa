@@ -453,7 +453,7 @@
       <option value="ALL">All (Last 30)</option>
     </select>
   </div>
-  <div class="grid grid-cols-3 gap-2 text-center">
+    <div class="grid grid-cols-2 gap-2 text-center">
     <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
       <p class="text-[10px] text-slate-400 font-bold uppercase">Total Orders</p>
       <p id="acctTotalOrders" class="text-base font-extrabold text-white">0</p>
@@ -463,10 +463,19 @@
       <p id="acctAdvanceReceived" class="text-base font-extrabold text-emerald-400">₹0</p>
     </div>
     <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-      <p class="text-[10px] text-slate-400 font-bold uppercase">Counter Bal.</p>
-      <p id="acctBalanceCollected" class="text-base font-extrabold text-amber-400">₹0</p>
+      <p class="text-[10px] text-slate-400 font-bold uppercase">HB Commission</p>
+      <p id="acctCommissionTotal" class="text-base font-extrabold text-orange-400">₹0</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+      <p class="text-[10px] text-slate-400 font-bold uppercase">Hotel Net Online</p>
+      <p id="acctHotelNetOnline" class="text-base font-extrabold text-amber-400">₹0</p>
     </div>
   </div>
+  <div class="flex justify-between items-center bg-slate-900/70 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px]">
+    <span class="text-slate-400 font-semibold">Counter Bal. (50% at Hotel):</span>
+    <span id="acctBalanceCollected" class="font-extrabold text-white">₹0</span>
+  </div>
+
 </div>
 
       <div id="partnerOrdersList" class="space-y-3">
@@ -2296,12 +2305,25 @@ const totalOrdersCount = acctOrders.length;
 const totalAdvance = acctOrders.reduce((sum, o) => sum + (Number(o.advance_paid) || 0), 0);
 const totalBalance = acctOrders.reduce((sum, o) => sum + (Number(o.balance_due_at_restaurant) || 0), 0);
 
+const totalCommission = acctOrders.reduce((sum, o) => {
+  const rest = allRestaurants.find(r => String(r.id) === String(o.restaurant_id));
+  const pct = Number(rest?.commission_percent) || 0;
+  const foodTotal = Number(o.food_total) || 0;
+  return sum + Math.round((foodTotal * pct) / 100);
+}, 0);
+const totalHotelNetOnline = Math.max(0, totalAdvance - totalCommission);
+
 const elTotal = document.getElementById("acctTotalOrders");
 const elAdv = document.getElementById("acctAdvanceReceived");
 const elBal = document.getElementById("acctBalanceCollected");
+const elComm = document.getElementById("acctCommissionTotal");
+const elNet = document.getElementById("acctHotelNetOnline");
 if (elTotal) elTotal.innerText = totalOrdersCount;
 if (elAdv) elAdv.innerText = "₹" + totalAdvance;
 if (elBal) elBal.innerText = "₹" + totalBalance;
+if (elComm) elComm.innerText = "₹" + totalCommission;
+if (elNet) elNet.innerText = "₹" + totalHotelNetOnline;
+
 
       cachedOrders = orders;
 
@@ -2370,6 +2392,13 @@ if (elBal) elBal.innerText = "₹" + totalBalance;
                   💳 ${o.payment_mode || "50% Online Advance + 50% At Hotel"}
                 </span>
                 <span class="block">Advance Paid: <b>₹${o.advance_paid}</b> | Collect on Arrival: <b class="text-orange-700">₹${o.balance_due_at_restaurant}</b></span>
+                ${(() => {
+  const pct = Number(rest?.commission_percent) || 0;
+  const comm = Math.round(((Number(o.food_total) || 0) * pct) / 100);
+  const netOnline = Math.max(0, (Number(o.advance_paid) || 0) - comm);
+  return `<span class="block text-[11px] text-slate-500">HB Comm (${pct}%): <b>₹${comm}</b> • Net Online to Hotel: <b class="text-emerald-700">₹${netOnline}</b></span>`;
+})()}
+
                 ${o.ev_bay_reserved ? `<span class="block text-emerald-700 font-bold">⚡ EV Bay Reserved</span>` : ""}
               </div>
               <div>${getNextActionButton(o)}</div>
