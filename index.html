@@ -444,6 +444,30 @@
           <p id="statReady" class="text-lg font-extrabold text-emerald-600">0</p>
         </div>
       </div>
+<!-- PARTNER ACCOUNTS / PAYMENTS SUMMARY -->
+<div class="bg-slate-950 text-white p-3.5 rounded-xl border border-slate-800 space-y-2">
+  <div class="flex justify-between items-center">
+    <p class="text-[11px] font-bold uppercase text-amber-400">Payments &amp; Accounts Summary</p>
+    <select id="partnerDateFilter" onchange="loadOrders()" class="text-[11px] bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-1 font-semibold">
+      <option value="TODAY">Today</option>
+      <option value="ALL">All (Last 30)</option>
+    </select>
+  </div>
+  <div class="grid grid-cols-3 gap-2 text-center">
+    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+      <p class="text-[10px] text-slate-400 font-bold uppercase">Total Orders</p>
+      <p id="acctTotalOrders" class="text-base font-extrabold text-white">0</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+      <p class="text-[10px] text-slate-400 font-bold uppercase">Online Advance</p>
+      <p id="acctAdvanceReceived" class="text-base font-extrabold text-emerald-400">₹0</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+      <p class="text-[10px] text-slate-400 font-bold uppercase">Counter Bal.</p>
+      <p id="acctBalanceCollected" class="text-base font-extrabold text-amber-400">₹0</p>
+    </div>
+  </div>
+</div>
 
       <div id="partnerOrdersList" class="space-y-3">
         <p class="text-center text-sm text-slate-500 py-6">Loading incoming orders...</p>
@@ -2257,6 +2281,28 @@
       }
       const { data } = await query;
       const orders = data || [];
+      const dateFilter = document.getElementById("partnerDateFilter")?.value || "TODAY";
+const todayStr = new Date().toDateString();
+const acctOrders = orders.filter(o => {
+  const s = o.order_status || "PENDING";
+  if (s === "CANCELLED") return false;
+  if (dateFilter === "TODAY" && o.created_at) {
+    return new Date(o.created_at).toDateString() === todayStr;
+  }
+  return true;
+});
+
+const totalOrdersCount = acctOrders.length;
+const totalAdvance = acctOrders.reduce((sum, o) => sum + (Number(o.advance_paid) || 0), 0);
+const totalBalance = acctOrders.reduce((sum, o) => sum + (Number(o.balance_due_at_restaurant) || 0), 0);
+
+const elTotal = document.getElementById("acctTotalOrders");
+const elAdv = document.getElementById("acctAdvanceReceived");
+const elBal = document.getElementById("acctBalanceCollected");
+if (elTotal) elTotal.innerText = totalOrdersCount;
+if (elAdv) elAdv.innerText = "₹" + totalAdvance;
+if (elBal) elBal.innerText = "₹" + totalBalance;
+
       cachedOrders = orders;
 
       document.getElementById("statPending").innerText = orders.filter(o => (o.order_status || "PENDING") === "PENDING").length;
@@ -2293,6 +2339,11 @@
                   <button type="button" onclick="openReceiptById('${o.id}')" class="text-[11px] font-bold text-slate-600 underline">🧾 Receipt</button>
                   ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline">📍 GPS Map</a>` : ""}
                 </div>
+                <p class="text-[10px] font-mono text-slate-500 mt-1">
+  Order ID: #${String(o.id).slice(0, 8).toUpperCase()}
+  ${o.payment_transaction_id ? ` • Txn ID: ${o.payment_transaction_id}` : " • Txn ID: Pending"}
+</p>
+
                 <p class="font-bold text-slate-900 mt-1">${o.customer_name} • <a href="tel:${o.customer_phone}" class="underline">${o.customer_phone}</a></p>
                 ${rest ? `<p class="text-[11px] text-slate-400">${rest.name} (${rest.highway_side})</p>` : ""}
               </div>
