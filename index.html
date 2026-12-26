@@ -31,6 +31,23 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
+      body {
+    background: #f8f5f2;
+  }
+  header.bg-slate-950 {
+    background: linear-gradient(90deg, #2b0d12 0%, #4a121b 60%, #1e1618 100%) !important;
+    border-bottom-color: rgba(251, 191, 36, 0.25) !important;
+  }
+  #headerGoogleBtn {
+    white-space: nowrap;
+    shrink: 0;
+  }
+  #installBanner {
+    background: linear-gradient(90deg, #7c1d2b 0%, #b45309 100%) !important;
+  }
+  .rounded-3xl, .rounded-2xl {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-900 font-sans pb-36">
@@ -822,6 +839,7 @@
         hdrBtn.onclick = signInWithGoogle;
       }
     }
+        if (typeof renderAuthBox === "function") renderAuthBox(session?.user || null);
   });
     let allRestaurants = [];
     let travelerRestaurants = [];
