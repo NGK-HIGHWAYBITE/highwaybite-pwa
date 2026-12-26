@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HighwayBite — Highway Food Pre-Order & EV Pitstops</title>
-    <meta name="description" content="HighwayBite lets travellers pre-order fresh food and check EV charging bays along the Hyderabad-Bengaluru NH-44 corridor (Shamshabad, Shadnagar, Jadcherla)." />
+  <meta name="description" content="HighwayBite lets travellers pre-order fresh food and check EV charging bays along the Hyderabad-Bengaluru NH-44 corridor (Shamshabad, Shadnagar, Jadcherla)." />
   <link rel="canonical" href="https://highwaybite.in/" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="/manifest.json" />
@@ -31,24 +31,24 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
-      body {
-    background: #f8f5f2;
-  }
-  header.bg-slate-950 {
-    background: linear-gradient(90deg, #2b0d12 0%, #4a121b 60%, #1e1618 100%) !important;
-    border-bottom-color: rgba(251, 191, 36, 0.25) !important;
-  }
-  #headerGoogleBtn {
-    white-space: nowrap;
-    shrink: 0;
-  }
-  #installBanner {
-    background: linear-gradient(90deg, #7c1d2b 0%, #b45309 100%) !important;
-  }
-  .rounded-3xl, .rounded-2xl {
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-  }
-            body.hb-warm-texture {
+    body {
+      background: #f8f5f2;
+    }
+    header.bg-slate-950 {
+      background: linear-gradient(90deg, #2b0d12 0%, #4a121b 60%, #1e1618 100%) !important;
+      border-bottom-color: rgba(251, 191, 36, 0.25) !important;
+    }
+    #headerGoogleBtn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #installBanner {
+      background: linear-gradient(90deg, #7c1d2b 0%, #b45309 100%) !important;
+    }
+    .rounded-3xl, .rounded-2xl {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    body.hb-warm-texture {
       background-color: #F6F1E7 !important;
       background-image: repeating-linear-gradient(
         45deg,
@@ -58,8 +58,72 @@
         transparent 14px
       ) !important;
     }
+
+    /* === CENTER HIGHWAY SPLIT ROADMAP === */
+    .hb-road-wrap {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr;
+      gap: 8px;
+      padding: 6px 0 12px;
+      align-items: start;
+    }
+    .hb-road-line {
+      position: relative;
+      align-self: stretch;
+      min-height: 160px;
+      background: #0f172a;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.25);
+    }
+    .hb-road-line::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      border-left: 2px dashed rgba(255, 255, 255, 0.55);
+    }
+    .hb-car-marker {
+      position: sticky;
+      top: 140px;
+      z-index: 10;
+      width: 32px;
+      height: 32px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: #f59e0b;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .hb-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hb-road-card {
+      background: #ffffff;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .hb-road-card:active {
+      transform: scale(0.98);
+    }
   </style>
-</head><body class="hb-warm-texture bg-slate-100 text-slate-900 font-sans pb-36">
+</head>
+<body class="hb-warm-texture bg-slate-100 text-slate-900 font-sans pb-36">
 <div id="hb-offline-banner" class="hidden w-full bg-red-600 text-white text-xs font-medium px-3 py-2 text-center">
   Offline — showing saved menus. Tap <span class="underline font-semibold">Call</span> on a pitstop.
 </div>
@@ -88,11 +152,11 @@
             <button id="tabPartner" onclick="switchMode('partner')" class="px-2.5 py-1 rounded-lg">Partner</button>
           </div>
           <button type="button" onclick="openAccountDrawer()" aria-label="Open Account Menu" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5">
-  <span>Menu</span>
-</button>
-<button id="headerGoogleBtn" type="button" onclick="signInWithGoogle()" class="bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5">
-  <span>Sign in</span>
-</button>
+            <span>Menu</span>
+          </button>
+          <button id="headerGoogleBtn" type="button" onclick="signInWithGoogle()" class="bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5">
+            <span>Sign in</span>
+          </button>
         </div>
       </div>
     </div>
@@ -280,13 +344,43 @@
       <div id="orderHistoryList" class="space-y-2"></div>
     </div>
 
-    <!-- ROAD SPINE + YOUR CAR MARKER + LIVE PITSTOP CARDS -->
-    <div class="relative road-spine pt-1 pb-2 space-y-4">
+    <!-- CENTER NH-44 HIGHWAY SPLIT ROADMAP + MOVING CAR -->
+    <section id="highwaySplitSection" class="space-y-2">
       <div class="flex justify-center">
         <span id="yourCarBadge" class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 font-black text-xs px-4 py-1.5 rounded-full shadow-md border-2 border-slate-950">
           🚗 Your Car • 0 km
         </span>
       </div>
+
+      <!-- Left / Right Labels -->
+      <div class="grid grid-cols-[1fr_40px_1fr] gap-2 text-center text-[10px] font-extrabold">
+        <div class="bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-xl py-1.5 leading-tight">
+          ⬅️ Left Side
+          <span class="block font-semibold text-[9px] text-emerald-700">(Direct Entry)</span>
+        </div>
+        <div class="flex items-center justify-center">
+          <span class="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded border border-slate-950">NH44</span>
+        </div>
+        <div class="bg-amber-50 text-amber-900 border border-amber-200 rounded-xl py-1.5 leading-tight">
+          ➡️ Right Side
+          <span class="block font-semibold text-[9px] text-amber-700">(U-Turn)</span>
+        </div>
+      </div>
+
+      <!-- Split Grid: Left Hotels | Center Road with Moving Car | Right Hotels -->
+      <div class="hb-road-wrap">
+        <div id="leftHotelsCol" class="hb-side-col"></div>
+
+        <div class="hb-road-line" aria-label="NH-44 Highway">
+          <div id="movingCarMarker" class="hb-car-marker" title="Your Car">🚗</div>
+        </div>
+
+        <div id="rightHotelsCol" class="hb-side-col"></div>
+      </div>
+    </section>
+
+    <!-- FULL PITSTOP MENU CARDS -->
+    <div class="space-y-4">
       <div id="restaurantList" class="space-y-4">
         <p class="text-center text-sm text-slate-500 py-8 bg-white rounded-2xl border border-slate-200">Loading HighwayBite pitstops...</p>
       </div>
@@ -474,39 +568,39 @@
           <p id="statReady" class="text-lg font-extrabold text-emerald-600">0</p>
         </div>
       </div>
-<!-- PARTNER ACCOUNTS / PAYMENTS SUMMARY -->
-<div class="bg-slate-950 text-white p-3.5 rounded-xl border border-slate-800 space-y-2">
-  <div class="flex justify-between items-center">
-    <p class="text-[11px] font-bold uppercase text-amber-400">Payments &amp; Accounts Summary</p>
-    <select id="partnerDateFilter" onchange="loadOrders()" class="text-[11px] bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-1 font-semibold">
-      <option value="TODAY">Today</option>
-      <option value="ALL">All (Last 30)</option>
-    </select>
-  </div>
-    <div class="grid grid-cols-2 gap-2 text-center">
-    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-      <p class="text-[10px] text-slate-400 font-bold uppercase">Total Orders</p>
-      <p id="acctTotalOrders" class="text-base font-extrabold text-white">0</p>
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-      <p class="text-[10px] text-slate-400 font-bold uppercase">Online Advance</p>
-      <p id="acctAdvanceReceived" class="text-base font-extrabold text-emerald-400">₹0</p>
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-      <p class="text-[10px] text-slate-400 font-bold uppercase">HB Commission</p>
-      <p id="acctCommissionTotal" class="text-base font-extrabold text-orange-400">₹0</p>
-    </div>
-    <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
-      <p class="text-[10px] text-slate-400 font-bold uppercase">Hotel Net Online</p>
-      <p id="acctHotelNetOnline" class="text-base font-extrabold text-amber-400">₹0</p>
-    </div>
-  </div>
-  <div class="flex justify-between items-center bg-slate-900/70 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px]">
-    <span class="text-slate-400 font-semibold">Counter Bal. (50% at Hotel):</span>
-    <span id="acctBalanceCollected" class="font-extrabold text-white">₹0</span>
-  </div>
 
-</div>
+      <!-- PARTNER ACCOUNTS / PAYMENTS SUMMARY -->
+      <div class="bg-slate-950 text-white p-3.5 rounded-xl border border-slate-800 space-y-2">
+        <div class="flex justify-between items-center">
+          <p class="text-[11px] font-bold uppercase text-amber-400">Payments &amp; Accounts Summary</p>
+          <select id="partnerDateFilter" onchange="loadOrders()" class="text-[11px] bg-slate-800 text-white border border-slate-700 rounded-lg px-2 py-1 font-semibold">
+            <option value="TODAY">Today</option>
+            <option value="ALL">All (Last 30)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Total Orders</p>
+            <p id="acctTotalOrders" class="text-base font-extrabold text-white">0</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Online Advance</p>
+            <p id="acctAdvanceReceived" class="text-base font-extrabold text-emerald-400">₹0</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <p class="text-[10px] text-slate-400 font-bold uppercase">HB Commission</p>
+            <p id="acctCommissionTotal" class="text-base font-extrabold text-orange-400">₹0</p>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2">
+            <p class="text-[10px] text-slate-400 font-bold uppercase">Hotel Net Online</p>
+            <p id="acctHotelNetOnline" class="text-base font-extrabold text-amber-400">₹0</p>
+          </div>
+        </div>
+        <div class="flex justify-between items-center bg-slate-900/70 border border-slate-800 rounded-lg px-3 py-1.5 text-[11px]">
+          <span class="text-slate-400 font-semibold">Counter Bal. (50% at Hotel):</span>
+          <span id="acctBalanceCollected" class="font-extrabold text-white">₹0</span>
+        </div>
+      </div>
 
       <div id="partnerOrdersList" class="space-y-3">
         <p class="text-center text-sm text-slate-500 py-6">Loading incoming orders...</p>
@@ -826,30 +920,33 @@
     const SUPABASE_URL = "https://dohinbjhbgchslvqpdft.supabase.co";
     const SUPABASE_KEY = "sb_publishable_SXha1HpFyGJwoFF9bf6ToQ_vpqH7DEw";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  async function signInWithGoogle() {
-    const { error } = await db.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin }
-    });
-    if (error) alert("Google login error: " + error.message);
-  }
-  db.auth.onAuthStateChange((_event, session) => {
-    const hdrBtn = document.getElementById("headerGoogleBtn");
-    if (hdrBtn) {
-      if (session?.user) {
-        hdrBtn.textContent = "Account";
-        hdrBtn.onclick = () => {
-          if (confirm("Signed in as " + session.user.email + "\nSign out?")) {
-            db.auth.signOut();
-          }
-        };
-      } else {
-        hdrBtn.textContent = "Sign in";
-        hdrBtn.onclick = signInWithGoogle;
-      }
+
+    async function signInWithGoogle() {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) alert("Google login error: " + error.message);
     }
-        if (typeof renderAuthBox === "function") renderAuthBox(session?.user || null);
-  });
+
+    db.auth.onAuthStateChange((_event, session) => {
+      const hdrBtn = document.getElementById("headerGoogleBtn");
+      if (hdrBtn) {
+        if (session?.user) {
+          hdrBtn.textContent = "Account";
+          hdrBtn.onclick = () => {
+            if (confirm("Signed in as " + session.user.email + "\nSign out?")) {
+              db.auth.signOut();
+            }
+          };
+        } else {
+          hdrBtn.textContent = "Sign in";
+          hdrBtn.onclick = signInWithGoogle;
+        }
+      }
+      if (typeof renderAuthBox === "function") renderAuthBox(session?.user || null);
+    });
+
     let allRestaurants = [];
     let travelerRestaurants = [];
     let allMenus = [];
@@ -876,6 +973,14 @@
     const ORDER_HISTORY_KEY = "highwaybite_order_history";
     const SAVED_CAR_KEY = "highwaybite_saved_car";
     const HIDDEN_ORDERS_KEY = "highwaybite_hidden_order_ids";
+
+    function scrollToRestaurantCard(restId) {
+      const el = document.getElementById("rest-card-" + restId);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.classList.add("ring-2", "ring-amber-400");
+      setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 1400);
+    }
 
     function makeSlug(name, stretch) {
       const base = `${name || ""} ${stretch || ""}`
@@ -1097,7 +1202,7 @@
         if (mapEl) mapEl.classList.remove("hidden");
         if (evCheckbox) evCheckbox.checked = true;
         renderRestaurants();
-        document.getElementById("restaurantList")?.scrollIntoView({ behavior: "instant", block: "start" });
+        document.getElementById("highwaySplitSection")?.scrollIntoView({ behavior: "instant", block: "start" });
       } else {
         if (roadMapEl) roadMapEl.classList.add("hidden");
         if (mapEl) mapEl.classList.remove("hidden");
@@ -1255,7 +1360,7 @@
         if (evCheckbox) evCheckbox.checked = true;
       }
       renderRestaurants();
-      const list = document.getElementById("restaurantList");
+      const list = document.getElementById("highwaySplitSection");
       if (list) list.scrollIntoView({ behavior: "auto", block: "start" });
     }
 
@@ -1263,7 +1368,7 @@
       const input = document.getElementById("searchInput");
       if (input) input.value = stretch;
       renderRestaurants();
-      const list = document.getElementById("restaurantList");
+      const list = document.getElementById("highwaySplitSection");
       if (list) list.scrollIntoView({ behavior: "auto", block: "start" });
     }
 
@@ -1937,11 +2042,44 @@
       return found ? found.qty : 0;
     }
 
+    function renderRoadSplitCard(r) {
+      const isClosed = r.is_open === false;
+      const ev = allChargers.find(c => c.restaurant_id === r.id);
+      const distInfo = getRestaurantDistanceInfo(r);
+      const rating = getRestaurantRatingSummary(r.id);
+      const isLeft = r.highway_side === "LHS";
+      const accentBorder = isClosed
+        ? "border-l-4 border-l-slate-400 opacity-75"
+        : (isLeft ? "border-r-4 border-r-emerald-500" : "border-l-4 border-l-amber-500");
+
+      return `
+        <div onclick="scrollToRestaurantCard('${r.id}')" class="hb-road-card ${accentBorder} space-y-1.5 text-left">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-slate-950 text-amber-400">
+              ${distInfo ? `${distInfo.km} km` : r.location_stretch}
+            </span>
+            ${rating ? `<span class="text-[9px] font-extrabold text-emerald-700">${rating.overall} ★</span>` : ""}
+          </div>
+          <h3 class="font-extrabold text-[11px] text-slate-950 leading-tight line-clamp-2">${r.name}</h3>
+          <div class="flex flex-wrap gap-1 text-[9px] font-bold">
+            ${isClosed ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700">Closed</span>` : ""}
+            ${!isClosed && ev ? `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white">⚡ ${ev.available_bays}/${ev.total_bays}</span>` : ""}
+            ${r.is_pure_veg ? `<span class="px-1.5 py-0.5 rounded bg-green-100 text-green-800">Veg</span>` : ""}
+          </div>
+          <div class="pt-0.5 text-[10px] font-bold text-orange-700">
+            View Menu →
+          </div>
+        </div>
+      `;
+    }
+
     function renderRestaurants() {
       const evOnly = document.getElementById("evOnlyFilter").checked;
       const vegOnly = document.getElementById("vegOnlyFilter").checked;
       const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
       const container = document.getElementById("restaurantList");
+      const leftCol = document.getElementById("leftHotelsCol");
+      const rightCol = document.getElementById("rightHotelsCol");
 
       const filtered = travelerRestaurants.filter(r => {
         const sideMatch = currentSide === "ALL" || r.highway_side === currentSide;
@@ -1972,6 +2110,18 @@
         ...filtered.filter(r => r.is_open === false)
       ];
 
+      // Populate Center Highway Left / Right Split Columns
+      if (leftCol && rightCol) {
+        const leftItems = ordered.filter(r => r.highway_side === "LHS");
+        const rightItems = ordered.filter(r => r.highway_side !== "LHS");
+        leftCol.innerHTML = leftItems.length
+          ? leftItems.map(renderRoadSplitCard).join("")
+          : `<div class="text-[10px] text-center text-slate-400 bg-white/70 border border-dashed border-slate-300 rounded-xl p-2">No left-side pitstops</div>`;
+        rightCol.innerHTML = rightItems.length
+          ? rightItems.map(renderRoadSplitCard).join("")
+          : `<div class="text-[10px] text-center text-slate-400 bg-white/70 border border-dashed border-slate-300 rounded-xl p-2">No right-side pitstops</div>`;
+      }
+
       if (!ordered.length) {
         container.innerHTML = `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">No pitstops match this filter yet.</div>`;
         return;
@@ -1997,7 +2147,7 @@
           : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.location_stretch || "NH-44"}`)}`;
 
         return `
-          <div class="p-4 rounded-2xl shadow-md border border-slate-200 ${cardBorder} space-y-3">
+          <div id="rest-card-${r.id}" class="p-4 rounded-2xl shadow-md border border-slate-200 ${cardBorder} space-y-3 transition-shadow">
             <div class="flex justify-between items-start gap-2">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -2344,39 +2494,38 @@
       const { data } = await query;
       const orders = data || [];
       const dateFilter = document.getElementById("partnerDateFilter")?.value || "TODAY";
-const todayStr = new Date().toDateString();
-const acctOrders = orders.filter(o => {
-  const s = o.order_status || "PENDING";
-  if (s === "CANCELLED") return false;
-  if (dateFilter === "TODAY" && o.created_at) {
-    return new Date(o.created_at).toDateString() === todayStr;
-  }
-  return true;
-});
+      const todayStr = new Date().toDateString();
+      const acctOrders = orders.filter(o => {
+        const s = o.order_status || "PENDING";
+        if (s === "CANCELLED") return false;
+        if (dateFilter === "TODAY" && o.created_at) {
+          return new Date(o.created_at).toDateString() === todayStr;
+        }
+        return true;
+      });
 
-const totalOrdersCount = acctOrders.length;
-const totalAdvance = acctOrders.reduce((sum, o) => sum + (Number(o.advance_paid) || 0), 0);
-const totalBalance = acctOrders.reduce((sum, o) => sum + (Number(o.balance_due_at_restaurant) || 0), 0);
+      const totalOrdersCount = acctOrders.length;
+      const totalAdvance = acctOrders.reduce((sum, o) => sum + (Number(o.advance_paid) || 0), 0);
+      const totalBalance = acctOrders.reduce((sum, o) => sum + (Number(o.balance_due_at_restaurant) || 0), 0);
 
-const totalCommission = acctOrders.reduce((sum, o) => {
-  const rest = allRestaurants.find(r => String(r.id) === String(o.restaurant_id));
-  const pct = Number(rest?.commission_percent) || 0;
-  const foodTotal = Number(o.food_total) || 0;
-  return sum + Math.round((foodTotal * pct) / 100);
-}, 0);
-const totalHotelNetOnline = Math.max(0, totalAdvance - totalCommission);
+      const totalCommission = acctOrders.reduce((sum, o) => {
+        const rest = allRestaurants.find(r => String(r.id) === String(o.restaurant_id));
+        const pct = Number(rest?.commission_percent) || 0;
+        const foodTotal = Number(o.food_total) || 0;
+        return sum + Math.round((foodTotal * pct) / 100);
+      }, 0);
+      const totalHotelNetOnline = Math.max(0, totalAdvance - totalCommission);
 
-const elTotal = document.getElementById("acctTotalOrders");
-const elAdv = document.getElementById("acctAdvanceReceived");
-const elBal = document.getElementById("acctBalanceCollected");
-const elComm = document.getElementById("acctCommissionTotal");
-const elNet = document.getElementById("acctHotelNetOnline");
-if (elTotal) elTotal.innerText = totalOrdersCount;
-if (elAdv) elAdv.innerText = "₹" + totalAdvance;
-if (elBal) elBal.innerText = "₹" + totalBalance;
-if (elComm) elComm.innerText = "₹" + totalCommission;
-if (elNet) elNet.innerText = "₹" + totalHotelNetOnline;
-
+      const elTotal = document.getElementById("acctTotalOrders");
+      const elAdv = document.getElementById("acctAdvanceReceived");
+      const elBal = document.getElementById("acctBalanceCollected");
+      const elComm = document.getElementById("acctCommissionTotal");
+      const elNet = document.getElementById("acctHotelNetOnline");
+      if (elTotal) elTotal.innerText = totalOrdersCount;
+      if (elAdv) elAdv.innerText = "₹" + totalAdvance;
+      if (elBal) elBal.innerText = "₹" + totalBalance;
+      if (elComm) elComm.innerText = "₹" + totalCommission;
+      if (elNet) elNet.innerText = "₹" + totalHotelNetOnline;
 
       cachedOrders = orders;
 
@@ -2415,9 +2564,9 @@ if (elNet) elNet.innerText = "₹" + totalHotelNetOnline;
                   ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-700 underline">📍 GPS Map</a>` : ""}
                 </div>
                 <p class="text-[10px] font-mono text-slate-500 mt-1">
-  Order ID: #${String(o.id).slice(0, 8).toUpperCase()}
-  ${o.payment_transaction_id ? ` • Txn ID: ${o.payment_transaction_id}` : " • Txn ID: Pending"}
-</p>
+                  Order ID: #${String(o.id).slice(0, 8).toUpperCase()}
+                  ${o.payment_transaction_id ? ` • Txn ID: ${o.payment_transaction_id}` : " • Txn ID: Pending"}
+                </p>
 
                 <p class="font-bold text-slate-900 mt-1">${o.customer_name} • <a href="tel:${o.customer_phone}" class="underline">${o.customer_phone}</a></p>
                 ${rest ? `<p class="text-[11px] text-slate-400">${rest.name} (${rest.highway_side})</p>` : ""}
@@ -2446,12 +2595,11 @@ if (elNet) elNet.innerText = "₹" + totalHotelNetOnline;
                 </span>
                 <span class="block">Advance Paid: <b>₹${o.advance_paid}</b> | Collect on Arrival: <b class="text-orange-700">₹${o.balance_due_at_restaurant}</b></span>
                 ${(() => {
-  const pct = Number(rest?.commission_percent) || 0;
-  const comm = Math.round(((Number(o.food_total) || 0) * pct) / 100);
-  const netOnline = Math.max(0, (Number(o.advance_paid) || 0) - comm);
-  return `<span class="block text-[11px] text-slate-500">HB Comm (${pct}%): <b>₹${comm}</b> • Net Online to Hotel: <b class="text-emerald-700">₹${netOnline}</b></span>`;
-})()}
-
+                  const pct = Number(rest?.commission_percent) || 0;
+                  const comm = Math.round(((Number(o.food_total) || 0) * pct) / 100);
+                  const netOnline = Math.max(0, (Number(o.advance_paid) || 0) - comm);
+                  return `<span class="block text-[11px] text-slate-500">HB Comm (${pct}%): <b>₹${comm}</b> • Net Online to Hotel: <b class="text-emerald-700">₹${netOnline}</b></span>`;
+                })()}
                 ${o.ev_bay_reserved ? `<span class="block text-emerald-700 font-bold">⚡ EV Bay Reserved</span>` : ""}
               </div>
               <div>${getNextActionButton(o)}</div>
@@ -2633,7 +2781,7 @@ if (elNet) elNet.innerText = "₹" + totalHotelNetOnline;
     init();
   </script>
 
-<!-- Footer Links -->
+  <!-- Footer Links -->
   <footer class="max-w-xl mx-auto px-4 py-6 text-center text-[11px] text-slate-500 border-t border-slate-200 mt-8 space-y-2">
     <div class="flex flex-wrap justify-center gap-3 font-medium text-slate-600">
       <button type="button" onclick="openPolicy('terms')" class="hover:text-orange-600 underline">Terms &amp; Conditions</button>
