@@ -798,6 +798,13 @@
     const SUPABASE_URL = "https://dohinbjhbgchslvqpdft.supabase.co";
     const SUPABASE_KEY = "sb_publishable_SXha1HpFyGJwoFF9bf6ToQ_vpqH7DEw";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  async function signInWithGoogle() {
+    const { error } = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin }
+    });
+    if (error) alert("Google login error: " + error.message);
+  }
 
     let allRestaurants = [];
     let travelerRestaurants = [];
