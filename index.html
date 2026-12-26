@@ -379,11 +379,9 @@
       </div>
     </section>
 
-    <!-- FULL PITSTOP MENU CARDS -->
-    <div class="space-y-4">
-      <div id="restaurantList" class="space-y-4">
-        <p class="text-center text-sm text-slate-500 py-8 bg-white rounded-2xl border border-slate-200">Loading HighwayBite pitstops...</p>
-      </div>
+    <!-- FULL PITSTOP MENU CARDS (OPENED IN MODAL ON CARD TAP) -->
+    <div id="restaurantList" class="hidden space-y-4">
+      <p class="text-center text-sm text-slate-500 py-8 bg-white rounded-2xl border border-slate-200">Loading HighwayBite pitstops...</p>
     </div>
 
     <!-- CHECKOUT BOX -->
@@ -962,6 +960,7 @@
     let selectedDiningMode = "Dine-In (Table Ready)";
     let cart = [];
     let selectedRestaurantId = null;
+    let activeModalRestaurantId = null;
     let deferredPrompt = null;
     let travelerCoords = null;
     let gpsWatchId = null;
@@ -975,11 +974,29 @@
     const HIDDEN_ORDERS_KEY = "highwaybite_hidden_order_ids";
 
     function scrollToRestaurantCard(restId) {
-      const el = document.getElementById("rest-card-" + restId);
-      if (!el) return;
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.add("ring-2", "ring-amber-400");
-      setTimeout(() => el.classList.remove("ring-2", "ring-amber-400"), 1400);
+      const card = document.getElementById("rest-card-" + restId);
+      const body = document.getElementById("hotelMenuModalBody");
+      const title = document.getElementById("hotelMenuModalTitle");
+      const modal = document.getElementById("hotelMenuModal");
+      if (!card || !body || !modal) return;
+      const rest = allRestaurants.find(r => String(r.id) === String(restId));
+      activeModalRestaurantId = String(restId);
+      if (title) title.innerText = rest ? rest.name : "Pitstop Menu";
+      body.innerHTML = card.outerHTML;
+      modal.classList.remove("hidden");
+    }
+
+    function closeHotelMenuModal() {
+      activeModalRestaurantId = null;
+      document.getElementById("hotelMenuModal")?.classList.add("hidden");
+    }
+
+    function syncOpenMenuModal() {
+      if (!activeModalRestaurantId) return;
+      const modal = document.getElementById("hotelMenuModal");
+      if (modal && !modal.classList.contains("hidden")) {
+        scrollToRestaurantCard(activeModalRestaurantId);
+      }
     }
 
     function makeSlug(name, stretch) {
@@ -1074,6 +1091,7 @@
     }
 
     function scrollToCheckout() {
+      closeHotelMenuModal();
       const box = document.getElementById("checkoutBox");
       if (!box) return;
       box.classList.remove("hidden");
@@ -2110,7 +2128,6 @@
         ...filtered.filter(r => r.is_open === false)
       ];
 
-      // Populate Center Highway Left / Right Split Columns
       if (leftCol && rightCol) {
         const leftItems = ordered.filter(r => r.highway_side === "LHS");
         const rightItems = ordered.filter(r => r.highway_side !== "LHS");
@@ -2223,6 +2240,8 @@
           </div>
         `;
       }).join("");
+
+      syncOpenMenuModal();
     }
 
     function addToCart(restId, itemId, name, price) {
@@ -2802,6 +2821,17 @@
         <button type="button" onclick="closePolicy()" class="text-slate-500 font-bold text-base px-2">✕</button>
       </div>
       <div id="policyBody" class="text-xs text-slate-600 space-y-2 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Hotel Menu Popup Modal -->
+  <div id="hotelMenuModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeHotelMenuModal()">
+    <div class="bg-[#F6F1E7] rounded-2xl max-w-xl w-full max-h-[82vh] overflow-y-auto p-3 shadow-2xl space-y-3">
+      <div class="flex justify-between items-center bg-slate-950 text-white px-4 py-2.5 rounded-xl sticky top-0 z-10">
+        <span id="hotelMenuModalTitle" class="font-extrabold text-sm text-amber-400">Pitstop Menu</span>
+        <button type="button" onclick="closeHotelMenuModal()" class="text-white font-bold text-base px-2">✕</button>
+      </div>
+      <div id="hotelMenuModalBody"></div>
     </div>
   </div>
 
