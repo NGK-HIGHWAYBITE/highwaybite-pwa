@@ -2518,6 +2518,58 @@
         `;
       }).join("");
     }
+    function openAddMenuModal() {
+      if (!activePartnerRestaurant && !isAdminPartner) {
+        alert("Please login as a partner first.");
+        return;
+      }
+      document.getElementById("addDishName").value = "";
+      document.getElementById("addDishPrice").value = "";
+      document.getElementById("addDishPrep").value = "10";
+      document.getElementById("addDishVeg").checked = true;
+      document.getElementById("addMenuModal")?.classList.remove("hidden");
+    }
+
+    function closeAddMenuModal() {
+      document.getElementById("addMenuModal")?.classList.add("hidden");
+    }
+
+    async function savePartnerDish() {
+      const restId = activePartnerRestaurant?.id || allRestaurants[0]?.id;
+      const item_name = (document.getElementById("addDishName")?.value || "").trim();
+      const price = parseInt(document.getElementById("addDishPrice")?.value, 10);
+      const prep_time_mins = parseInt(document.getElementById("addDishPrep")?.value, 10) || 10;
+      const is_veg = Boolean(document.getElementById("addDishVeg")?.checked);
+
+      if (!restId || !item_name || !price || price <= 0) {
+        alert("Please enter dish name and valid price.");
+        return;
+      }
+
+      const payload = {
+        restaurant_id: restId,
+        item_name,
+        price,
+        prep_time_mins,
+        is_available: true,
+        is_veg
+      };
+
+      let { error } = await db.from("menu_items").insert([payload]);
+      if (error && /is_veg/i.test(error.message)) {
+        delete payload.is_veg;
+        ({ error } = await db.from("menu_items").insert([payload]));
+      }
+
+      if (error) {
+        alert("Could not add dish: " + error.message);
+        return;
+      }
+
+      closeAddMenuModal();
+      await init();
+      renderPartnerMenu();
+    }
 
     async function toggleMenuStock(itemId, makeAvailable) {
       const { error } = await db
