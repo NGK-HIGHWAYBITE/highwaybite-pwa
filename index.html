@@ -452,7 +452,7 @@
       </div>
 
       <button onclick="placeOrder()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl text-sm shadow">
-        Confirm & Pay (<span id="payNowTotal">₹10</span>)
+        Confirm &amp; Pay (<span id="payNowTotal">₹10</span>)
       </button>
       <p id="orderStatusMsg" class="text-xs text-center font-semibold text-emerald-700"></p>
     </div>
@@ -493,7 +493,7 @@
     <!-- NEW ORDER ALERT BANNER -->
     <div id="newOrderAlertBanner" class="hidden bg-amber-500 text-slate-950 p-3.5 rounded-xl shadow-lg flex justify-between items-center gap-2 animate-pulse">
       <div class="text-xs font-extrabold">
-        🔔 NEW PRE-ORDER RECEIVED! Check details & accept now.
+        🔔 NEW PRE-ORDER RECEIVED! Check details &amp; accept now.
       </div>
       <button type="button" onclick="dismissNewOrderAlert()" class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">
         OK
@@ -540,7 +540,7 @@
       <div class="bg-white p-3.5 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center gap-2">
         <div>
           <h2 class="font-bold text-base">Kitchen Live Orders</h2>
-          <p class="text-xs text-slate-500">Auto-updates with GPS ETA & sound alert</p>
+          <p class="text-xs text-slate-500">Auto-updates with GPS ETA &amp; sound alert</p>
         </div>
         <div class="flex gap-1.5 items-center">
           <button type="button" onclick="playAlertTone()" class="text-xs bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1.5 rounded-lg font-bold" title="Enable & test kitchen alert sound">🔔 Test</button>
@@ -743,10 +743,10 @@
             Pay <b>50% food advance + ₹10 convenience fee</b> online when ordering. The remaining <b>50% balance</b> is paid directly at the restaurant counter.
           </p>
           <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900 leading-relaxed">
-            <b>🔒 Safe Payments:</b> Card numbers, CVV, and UPI IDs are never stored in HighwayBite. Online payments are processed securely via <b>Razorpay</b> (UPI Intent / saved tokens).
+            <b>🔒 Safe Payments:</b> Card numbers, CVV, and UPI IDs are never stored in HighwayBite. Online payments are processed securely via <b>Cashfree</b> (UPI Intent / saved tokens).
           </div>
           <p class="text-[11px] text-slate-500">
-            <b>My Account / Payouts:</b> Automated split payouts (via Razorpay Route) route partner shares directly to hotels and platform fees to HighwayBite&apos;s current account.
+            <b>My Account / Payouts:</b> Automated split payouts route partner shares directly to hotels and platform fees to HighwayBite&apos;s current account.
           </p>
           <p class="text-[11px] text-slate-500">Cancelled before kitchen prep? Your 50% advance is eligible for a refund within 5–7 business days.</p>
           <div class="flex flex-wrap gap-2 pt-1">
@@ -917,7 +917,7 @@
 
   <script>
     const SUPABASE_URL = "https://dohinbjhbgchslvqpdft.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_SXha1HpFyGJwoFF9bf6ToQ_vpqH7DEw";
+    const SUPABASE_KEY = "sb_publishable_SXha1HpFyGwoFF9bf6ToQ_vpqH7DEw";
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     async function signInWithGoogle() {
@@ -1220,13 +1220,13 @@
         if (roadMapEl) roadMapEl.classList.add("hidden");
         if (mapEl) mapEl.classList.remove("hidden");
         if (evCheckbox) evCheckbox.checked = true;
-        renderRestaurants();
-        document.getElementById("highwaySplitSection")?.scrollIntoView({ behavior: "instant", block: "start" });
+        try { renderRestaurants(); } catch (e) { console.error("EV render error:", e); }
+        document.getElementById("highwaySplitSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         if (roadMapEl) roadMapEl.classList.add("hidden");
         if (mapEl) mapEl.classList.remove("hidden");
         if (evCheckbox) evCheckbox.checked = false;
-        renderRestaurants();
+        try { renderRestaurants(); } catch (e) { console.error("Hotels render error:", e); }
         window.scrollTo({ top: 0, behavior: "instant" });
       }
       updateFloatingCartBar();
@@ -2022,18 +2022,22 @@
       .subscribe();
 
     async function init() {
-      const [restRes, menuRes, evRes, revRes] = await Promise.all([
-        db.from("restaurants").select("*"),
-        db.from("menu_items").select("*"),
-        db.from("ev_chargers").select("*"),
-        db.from("reviews").select("restaurant_id, rating_overall, rating_food, rating_washroom, rating_ambience")
-      ]);
-      allRestaurants = restRes.data || [];
-      travelerRestaurants = allRestaurants;
-      partnerAllMenus = menuRes.data || [];
-      allMenus = partnerAllMenus.filter(m => m.is_available !== false);
-      allChargers = evRes.data || [];
-      allReviews = revRes.data || [];
+      try {
+        const [restRes, menuRes, evRes, revRes] = await Promise.all([
+          db.from("restaurants").select("*"),
+          db.from("menu_items").select("*"),
+          db.from("ev_chargers").select("*"),
+          db.from("reviews").select("restaurant_id, rating_overall, rating_food, rating_washroom, rating_ambience")
+        ]);
+        allRestaurants = restRes.data || [];
+        travelerRestaurants = allRestaurants;
+        partnerAllMenus = menuRes.data || [];
+        allMenus = partnerAllMenus.filter(m => m.is_available !== false);
+        allChargers = evRes.data || [];
+        allReviews = revRes.data || [];
+      } catch (e) {
+        console.error("Init fetch error:", e);
+      }
       checkPartnerAccess();
       renderPartnerHotelOpenBar();
       renderRestaurants();
@@ -2375,7 +2379,7 @@
           : {})
       };
 
-            let { data, error } = await db.from("orders").insert([fullPayload]).select().single();
+      let { data, error } = await db.from("orders").insert([fullPayload]).select().single();
       if (error) {
         ({ data, error } = await db.from("orders").insert([basePayload]).select().single());
       }
@@ -2443,28 +2447,6 @@
         });
       } catch (err) {
         alert("Payment error: " + (err?.message || "Something went wrong"));
-      }
-
-        });
-        if (data && data.id) {
-          const trackedObj = {
-            ...data,
-            dining_mode: data.dining_mode || selectedDiningMode,
-            car_number: data.car_number || car_number
-          };
-          renderTravelerOrder(trackedObj);
-          window.trackHighwayBiteOrder(data.id);
-        }
-        document.getElementById("orderStatusMsg").innerText =
-          "✅ Order sent to kitchen! Prep starts based on your " + eta_minutes + "-min ETA.";
-        cart = [];
-        selectedRestaurantId = null;
-        if (document.getElementById("foodInstructions")) document.getElementById("foodInstructions").value = "";
-        renderRestaurants();
-        setTimeout(() => {
-          document.getElementById("orderStatusMsg").innerText = "";
-          updateCartUI();
-        }, 3500);
       }
     }
 
@@ -2552,7 +2534,7 @@
       if (s === "PENDING") return `<button onclick="updateOrderStatus('${order.id}', 'ACCEPTED')" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Accept Order</button>`;
       if (s === "ACCEPTED") return `<button onclick="updateOrderStatus('${order.id}', 'PREPARING')" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Start Cooking</button>`;
       if (s === "PREPARING") return `<button onclick="updateOrderStatus('${order.id}', 'READY')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Mark Food Ready</button>`;
-      if (s === "READY") return `<button onclick="updateOrderStatus('${order.id}', 'COMPLETED')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Complete & Collect ₹${order.balance_due_at_restaurant}</button>`;
+      if (s === "READY") return `<button onclick="updateOrderStatus('${order.id}', 'COMPLETED')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Complete &amp; Collect ₹${order.balance_due_at_restaurant}</button>`;
       if (s === "CANCELLED") return `<span class="text-xs font-semibold text-red-500">Cancelled</span>`;
       return `<span class="text-xs font-semibold text-slate-400">Handed Over</span>`;
     }
@@ -2866,15 +2848,15 @@
       <button type="button" onclick="openPolicy('refund')" class="hover:text-orange-600 underline">Refund &amp; Cancellation</button>
       <button type="button" onclick="openPolicy('contact')" class="hover:text-orange-600 underline">Contact Us</button>
       <button type="button" onclick="openPartnerModal()" class="text-orange-700 font-semibold hover:text-orange-800 underline">Partner With Us</button>
-        <p>© 2026 HighwayBite • Proprietor: NAMALA GOPI KRISHNA • Mansoorabad, Hyderabad, Telangana</p>
-  <p>
-    <a href="mailto:info@highwaybite.in" class="underline">info@highwaybite.in</a>
-    •
-    <a href="mailto:highwaybite.hyd@gmail.com" class="underline">highwaybite.hyd@gmail.com</a>
-    •
-    <a href="tel:+917013196831" class="underline">+91 7013196831</a>
-  </p>
-  </p>
+    </div>
+    <p>© 2026 HighwayBite • Proprietor: NAMALA GOPI KRISHNA • Mansoorabad, Hyderabad, Telangana</p>
+    <p>
+      <a href="mailto:info@highwaybite.in" class="underline">info@highwaybite.in</a>
+      •
+      <a href="mailto:highwaybite.hyd@gmail.com" class="underline">highwaybite.hyd@gmail.com</a>
+      •
+      <a href="tel:+917013196831" class="underline">+91 7013196831</a>
+    </p>
   </footer>
 
   <!-- Policy Modal -->
@@ -2975,7 +2957,7 @@
         title: "Terms & Conditions",
         body: `<p><b>1. Platform Role:</b> HighwayBite connects highway travelers with independent partner restaurants and EV charging pitstops. Food preparation, hygiene, and on-site EV charging services are provided directly by the respective partner pitstop.</p>
                <p><b>2. Split Payment Model:</b> Travelers pay 50% of the food subtotal as an online advance plus a ₹10 platform convenience fee at the time of pre-order. The remaining 50% food balance is payable directly at the restaurant counter upon arrival.</p>
-               <p><b>3. ETA & EV Bays:</b> Kitchen preparation and EV bay holds are aligned to the traveler's selected arrival ETA. Delayed arrival beyond the pitstop grace window may affect food freshness or bay availability.</p>`
+               <p><b>3. ETA &amp; EV Bays:</b> Kitchen preparation and EV bay holds are aligned to the traveler's selected arrival ETA. Delayed arrival beyond the pitstop grace window may affect food freshness or bay availability.</p>`
       },
       privacy: {
         title: "Privacy Policy",
