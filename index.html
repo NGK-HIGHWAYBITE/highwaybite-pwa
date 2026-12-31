@@ -2876,6 +2876,27 @@
       <div id="policyBody" class="text-xs text-slate-600 space-y-2 leading-relaxed"></div>
     </div>
   </div>
+  <!-- Add Menu Item / Add-on Modal -->
+  <div id="addMenuModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeAddMenuModal()">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold text-slate-900 text-sm">Add Menu Item / Add-on</h3>
+        <button type="button" onclick="closeAddMenuModal()" class="text-slate-400 font-bold text-base px-1">✕</button>
+      </div>
+      <input id="addDishName" type="text" placeholder="Dish / Add-on (e.g., Extra Ghee, Egg Add-on)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="addDishPrice" type="number" placeholder="Price ₹ (e.g., 30)" class="border rounded-xl px-3 py-2 text-sm" />
+        <input id="addDishPrep" type="number" value="10" placeholder="Prep mins" class="border rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <label class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+        <input id="addDishVeg" type="checkbox" checked class="rounded" />
+        Veg / Add-on (uncheck for Non-Veg)
+      </label>
+      <button type="button" onclick="savePartnerDish()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-sm">
+        Save to Menu
+      </button>
+    </div>
+  </div>
 
   <!-- Hotel Menu Popup Modal -->
   <div id="hotelMenuModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeHotelMenuModal()">
