@@ -2423,15 +2423,17 @@
               "apikey": SUPABASE_KEY,
               "Authorization": `Bearer ${SUPABASE_KEY}`
             },
-            body: JSON.stringify({
-              order_id: orderId,
-              order_amount: cfAmount,
-              customer_id: `CUST_${customer_phone}`,
-              customer_phone,
-              customer_name,
-              customer_email: "highwaybite.hyd@gmail.com",
-              return_url: `https://highwaybite.in/?order_id=${orderId}`
-            })
+                    body: JSON.stringify({
+          order_id: orderId,
+          order_amount: cfAmount,
+          vendor_id: rest?.cashfree_vendor_id || "HB_REST_01",
+          split_amount: advance_paid,
+          customer_id: `CUST_${customer_phone}`,
+          customer_phone,
+          customer_name,
+          customer_email: "info@highwaybite.in",
+          return_url: `https://highwaybite.in/?order_id=${orderId}`
+        })
           }
         );
 
