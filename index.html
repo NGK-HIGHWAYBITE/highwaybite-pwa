@@ -14,6 +14,7 @@
   <link rel="apple-touch-icon" href="/icon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
   <style>
     .road-spine {
       background-image: repeating-linear-gradient(
@@ -2378,6 +2379,41 @@
       if (error) {
         ({ data, error } = await db.from("orders").insert([basePayload]).select().single());
       }
+      const orderId = data?.id ? `HB_${data.id}` : `HB_${Date.now()}`;
+const cfAmount = advance_paid + 10;
+
+const res = await fetch(
+  "https://dohinbjhbgchslvqpdft.supabase.co/functions/v1/cashfree-order",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+              "apikey": "sb_publishable_SXha1HpFyGwoFF9bf6ToQ_vpqH7DEw",
+        "Authorization": "Bearer sb_publishable_SXha1HpFyGwoFF9bf6ToQ_vpqH7DEw",
+    },
+    body: JSON.stringify({
+      order_id: orderId,
+      order_amount: cfAmount,
+      customer_id: `CUST_${customer_phone}`,
+      customer_phone,
+      customer_name,
+      customer_email: "highwaybite.hyd@gmail.com",
+      return_url: `https://highwaybite.in/?order_id=${orderId}`,
+    }),
+  }
+);
+
+const cfData = await res.json();
+if (!res.ok || !cfData.payment_session_id) {
+  throw new Error(cfData.error || cfData.message || "Cashfree order failed");
+}
+
+const cashfree = window.Cashfree({ mode: "production" });
+await cashfree.checkout({
+  paymentSessionId: cfData.payment_session_id,
+  redirectTarget: "_self",
+});
+
 
       if (error) {
         alert("Order error: " + error.message);
