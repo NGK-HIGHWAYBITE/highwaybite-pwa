@@ -2350,9 +2350,21 @@
         localStorage.setItem(SAVED_CAR_KEY, car_number);
       }
 
-      const food_total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-      const advance_paid = Math.round(food_total * 0.5);
-      const balance_due_at_restaurant = food_total - advance_paid;
+      const food_total = Math.round(cart.reduce((sum, i) => sum + i.price * i.qty, 0));
+const advance_paid = Math.round(food_total * 0.5);
+const platform_fee = 10;
+const balance_due_at_restaurant = food_total - advance_paid;
+
+// 0% festive offer time lo 0.00351 | standard post-offer lo 0.02301
+const pgRate = 0.00351;
+const estBaseOnline = advance_paid + platform_fee;
+const totalPgFee = (estBaseOnline * pgRate) / (1 - pgRate * 0.5);
+
+const customer_pg_share = Math.ceil(totalPgFee / 2);
+const hotel_pg_share = Math.max(0, Math.round(totalPgFee) - customer_pg_share);
+
+const online_order_amount = advance_paid + platform_fee + customer_pg_share;
+const vendor_split_amount = advance_paid - hotel_pg_share;
 
       const rest = allRestaurants.find(r => String(r.id) === String(selectedRestaurantId));
       let distance_km = null;
@@ -2369,6 +2381,11 @@
         advance_paid,
         platform_fee: 10,
         balance_due_at_restaurant,
+                customer_pg_share,
+        hotel_pg_share,
+        online_order_amount,
+        vendor_split_amount,
+
         food_instructions,
         eta_minutes,
         ev_bay_reserved,
@@ -2411,7 +2428,7 @@
       window.trackHighwayBiteOrder(data.id);
 
       const orderId = `HB_${data.id}`;
-      const cfAmount = advance_paid + 10;
+      const cfAmount = online_order_amount;
 
       try {
         const res = await fetch(
@@ -2427,7 +2444,8 @@
           order_id: orderId,
           order_amount: cfAmount,
           vendor_id: rest?.cashfree_vendor_id || "HB_REST_01",
-          split_amount: advance_paid,
+          split_amount: vendor_split_amount,
+
           customer_id: `CUST_${customer_phone}`,
           customer_phone,
           customer_name,
