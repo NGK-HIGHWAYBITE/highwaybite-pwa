@@ -2035,6 +2035,8 @@
         allMenus = partnerAllMenus.filter(m => m.is_available !== false);
         allChargers = evRes.data || [];
         allReviews = revRes.data || [];
+                if (restRes.error) alert("Hotels Error: " + restRes.error.message);
+        else if (!restRes.data?.length) alert("Hotels returned: 0 rows");
       } catch (e) {
         console.error("Init fetch error:", e);
       }
