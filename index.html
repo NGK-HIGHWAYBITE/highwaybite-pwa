@@ -2375,54 +2375,76 @@
           : {})
       };
 
-      let { data, error } = await db.from("orders").insert([fullPayload]).select().single();
+            let { data, error } = await db.from("orders").insert([fullPayload]).select().single();
       if (error) {
         ({ data, error } = await db.from("orders").insert([basePayload]).select().single());
       }
-      const orderId = data?.id ? `HB_${data.id}` : `HB_${Date.now()}`;
-const cfAmount = advance_paid + 10;
 
-const res = await fetch(
-  "https://dohinbjhbgchslvqpdft.supabase.co/functions/v1/cashfree-order",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-              "apikey": "sb_publishable_SXha1HpFyGwoFF9bf6ToQ_vpqH7DEw",
-        "Authorization": "Bearer sb_publishable_SXha1HpFyGwoFF9bf6ToQ_vpqH7DEw",
-    },
-    body: JSON.stringify({
-      order_id: orderId,
-      order_amount: cfAmount,
-      customer_id: `CUST_${customer_phone}`,
-      customer_phone,
-      customer_name,
-      customer_email: "highwaybite.hyd@gmail.com",
-      return_url: `https://highwaybite.in/?order_id=${orderId}`,
-    }),
-  }
-);
+      if (error || !data) {
+        alert("Order error: " + (error?.message || "Could not save order"));
+        return;
+      }
 
-const cfData = await res.json();
-if (!res.ok || !cfData.payment_session_id) {
-  throw new Error(cfData.error || cfData.message || "Cashfree order failed");
-}
+      saveToOrderHistory({
+        restaurant_id: selectedRestaurantId,
+        restaurant_name: rest ? rest.name : "Highway Pitstop",
+        items: cart.map(i => ({ ...i })),
+        dining_mode: selectedDiningMode
+      });
 
-const cashfree = window.Cashfree({ mode: "production" });
-await cashfree.checkout({
-  paymentSessionId: cfData.payment_session_id,
-  redirectTarget: "_self",
-});
+      const trackedObj = {
+        ...data,
+        dining_mode: data.dining_mode || selectedDiningMode,
+        car_number: data.car_number || car_number
+      };
+      renderTravelerOrder(trackedObj);
+      window.trackHighwayBiteOrder(data.id);
 
+      const orderId = `HB_${data.id}`;
+      const cfAmount = advance_paid + 10;
 
-      if (error) {
-        alert("Order error: " + error.message);
-      } else {
-        saveToOrderHistory({
-          restaurant_id: selectedRestaurantId,
-          restaurant_name: rest ? rest.name : "Highway Pitstop",
-          items: cart.map(i => ({ ...i })),
-          dining_mode: selectedDiningMode
+      try {
+        const res = await fetch(
+          "https://dohinbjhbgchslvqpdft.supabase.co/functions/v1/cashfree-order",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
+            },
+            body: JSON.stringify({
+              order_id: orderId,
+              order_amount: cfAmount,
+              customer_id: `CUST_${customer_phone}`,
+              customer_phone,
+              customer_name,
+              customer_email: "highwaybite.hyd@gmail.com",
+              return_url: `https://highwaybite.in/?order_id=${orderId}`
+            })
+          }
+        );
+
+        const cfData = await res.json();
+        if (!res.ok || !cfData.payment_session_id) {
+          alert("Payment error: " + (cfData.error || cfData.message || "Cashfree order failed"));
+          return;
+        }
+
+        if (!window.Cashfree) {
+          alert("Cashfree SDK load కాలేదు. Page ని refresh చేసి మళ్ళీ try చేయండి.");
+          return;
+        }
+
+        const cashfree = window.Cashfree({ mode: "production" });
+        await cashfree.checkout({
+          paymentSessionId: cfData.payment_session_id,
+          redirectTarget: "_self"
+        });
+      } catch (err) {
+        alert("Payment error: " + (err?.message || "Something went wrong"));
+      }
+
         });
         if (data && data.id) {
           const trackedObj = {
