@@ -549,7 +549,8 @@
             <option value="COMPLETED">Completed</option>
             <option value="ALL">All Orders</option>
           </select>
-          <button onclick="loadOrders()" class="text-xs bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1.5 rounded-lg font-bold">Refresh</button>
+          <button id="refreshOrdersBtn" type="button" onclick="refreshOrdersManual(this)" class="text-xs bg-orange-50 text-orange-700 border border-orange-200 px-2.5 py-1 rounded-lg font-semibold">Refresh</button>
+
         </div>
       </div>
 
@@ -2622,7 +2623,23 @@ const vendor_split_amount = advance_paid - hotel_pg_share;
       if (error) alert("Update error: " + error.message);
       else loadOrders();
     }
-
+async function refreshOrdersManual(btn) {
+  const prevText = btn ? btn.textContent : 'Refresh';
+  try {
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Refreshing...';
+    }
+    await loadOrders();
+  } catch (err) {
+    console.error('Manual order refresh failed:', err);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = prevText || 'Refresh';
+    }
+  }
+}
     async function loadOrders() {
       let query = db.from("orders").select("*").order("created_at", { ascending: false }).limit(30);
       if (activePartnerRestaurant) {
